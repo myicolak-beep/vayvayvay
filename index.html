@@ -152,7 +152,7 @@
         .admin-edit-input:focus { outline: 2px solid #f59e0b; background: #ffffff; }
         .admin-archive-note { background: #fef3c7; border: 1px dashed #f59e0b; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; color: #92400e; }
 
-        /* ========== YENİ: İSTATİSTİK SAYFASI STİLLERİ ========== */
+        /* ========== İSTATİSTİK SAYFASI STİLLERİ ========== */
         .stat-row-highlight { background: #f8fafc; }
         .stat-table td { font-weight: 600; }
         .stat-table td:first-child { text-align: left; padding-left: 10px; font-weight: 700; color: #334155; background: #f1f5f9; }
@@ -171,6 +171,13 @@
         .compare-worse-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 700; }
 
         .stat-medal { font-size: 15px; }
+
+        /* ========== MİSAFİR MODU STİLLERİ ========== */
+        .guest-link { display:block; text-align:center; margin-top:12px; padding:10px; background:#f1f5f9; color:#1e40af; font-size:13px; border-radius:6px; border:1px dashed #93c5fd; font-weight:bold; text-decoration:none; transition: all 0.2s ease; }
+        .guest-link:hover { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+        .guest-return-btn { background: #64748b !important; font-size: 13px !important; padding: 8px 14px !important; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .guest-return-btn:hover { background: #475569 !important; }
+        .tick-badge { color: #16a34a; font-size: 13px; margin-left: 4px; }
 
         @media (max-width: 600px) {
             .archive-table { font-size: 9px; }
@@ -201,6 +208,11 @@
         <label><b>Şifre:</b></label>
         <input type="password" id="loginPass" placeholder="Şifrenizi Girin" style="width:100%; margin: 8px 0 15px 0; padding: 10px; border-radius:6px; border:1px solid #ccc; font-size:14px;">
         <button type="button" onclick="login()" style="width:100%; padding:12px; font-size: 15px; background:var(--primary-color); color:white;">Giriş Yap</button>
+
+        <!-- YENİ: MİSAFİR GİRİŞ BAĞLANTISI -->
+        <a href="javascript:void(0);" onclick="showGuestLiveScores()" class="guest-link">
+            👀 Giriş Yapmadan Canlı Skorları Görüntüle
+        </a>
 
         <div class="login-summary-section">
             <div class="login-summary-title-live">🔥 CANLI DURUM <span id="loginAktifHaftaText" style="font-size:12px; font-weight:normal; color:#dc2626;">(1. Hafta)</span></div>
@@ -243,7 +255,6 @@
         <button class="menu-item-btn" id="btnMenu5" onclick="selectPageFromMenu(5)">📊 Haftalık Özet</button>
         <button class="menu-item-btn" id="btnMenu8" onclick="selectPageFromMenu(8)">💰 Kasa & Borç Hesabı</button>
         <button class="menu-item-btn" id="btnMenu3" onclick="selectPageFromMenu(3)">Sezon Arşivi</button>
-        <!-- YENİ EKLENEN MENÜ ÖĞESİ -->
         <button class="menu-item-btn" id="btnMenu7" onclick="selectPageFromMenu(7)">📈 İstatistikler</button>
         <button class="menu-item-btn" id="btnMenu6" onclick="selectPageFromMenu(6)">📜 Puan Kuralları</button>
         <button class="menu-item-btn menu-item-admin hidden" id="btnMenu4" onclick="selectPageFromMenu(4)">⚙️ Admin Paneli</button>
@@ -265,7 +276,10 @@
 <div class="container hidden" id="mainScreen">
     <div class="app-header">
         <h2 id="welcomeMsg" style="margin:0; font-size:18px;"></h2>
-        <button class="hamburger-btn" onclick="openSidebar()" title="Menüyü Aç">☰</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <button id="guestReturnBtn" class="guest-return-btn hidden" onclick="location.reload()" title="Giriş Ekranına Dön">← Giriş Ekranı</button>
+            <button id="mainMenuBtn" class="hamburger-btn" onclick="openSidebar()" title="Menüyü Aç">☰</button>
+        </div>
     </div>
 
     <!-- ADMİN PANELİ -->
@@ -428,16 +442,13 @@
         <button type="button" id="btnAdminSaveArchive" onclick="adminSaveArchivePredictions()" class="btn-submit hidden" style="background-color:#d97706; margin-top:15px;">💾 Tahminleri Kaydet</button>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- YENİ EKLENEN SAYFA 7: İSTATİSTİKLER                          -->
-    <!-- ============================================================ -->
+    <!-- İSTATİSTİKLER -->
     <div id="page7" class="page-content hidden">
         <h3 style="text-align:center; margin-bottom:5px;">📈 Detaylı İstatistikler</h3>
         <p style="text-align:center; font-size:12px; color:#64748b; margin-bottom:20px;">
             Sezon boyunca oynanan tüm maçlardan otomatik hesaplanan istatistikler
         </p>
 
-        <!-- GENEL İSTATİSTİK TABLOSU -->
         <div class="chart-card" style="margin-top:0;">
             <h4 style="margin-bottom:15px; color:#1e293b; text-align:left;">📊 Oyuncu Bazlı Genel İstatistikler</h4>
             <div style="overflow-x:auto;">
@@ -457,7 +468,6 @@
             </div>
         </div>
 
-        <!-- OYUNCU KARŞILAŞTIRMA BÖLÜMÜ -->
         <div class="chart-card">
             <h4 style="margin-bottom:15px; color:#1e293b; text-align:left;">⚔️ Oyuncu Karşılaştırma (Head to Head)</h4>
             <p style="text-align:center; font-size:12px; color:gray; margin-bottom:15px;">İki oyuncuyu seçin ve istatistiklerini karşılaştırın.</p>
@@ -572,7 +582,8 @@
     let timerInterval = null;
     let myChart = null;
     let winnerChartInstance = null;
-    let comparisonChartInstance = null; // YENİ
+    let comparisonChartInstance = null;
+    let guestMode = false;
 
     document.addEventListener("DOMContentLoaded", () => { initApp(); });
 
@@ -639,6 +650,33 @@
         }
     }
 
+    // YENİ: Misafir modunda canlı skorları göster
+    function showGuestLiveScores() {
+        guestMode = true;
+        currentUser = "Misafir";
+        changeTheme("theme-classic");
+
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainScreen').classList.remove('hidden');
+        document.getElementById('welcomeMsg').innerText = "👀 Misafir Görünümü — Canlı Skorlar";
+
+        // Ana menü butonunu gizle, geri dön butonunu göster
+        document.getElementById('mainMenuBtn').style.display = 'none';
+        document.getElementById('guestReturnBtn').classList.remove('hidden');
+
+        // Admin paneli gizle
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('btnMenu4').classList.add('hidden');
+
+        // Sadece Canlı Skorlar sayfasını göster
+        document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+        document.getElementById('page2').classList.remove('hidden');
+
+        // Sayfayı yeniden çiz
+        renderPage2();
+        renderLoginTables();
+    }
+
     function logout() { location.reload(); }
 
     function initApp() {
@@ -673,10 +711,21 @@
             renderPage2();
             renderPage3();
             renderPage5();
-            renderPage7(); // YENİ
+            renderPage7();
             renderPage8();
             if (currentUser === "Yonetici") renderPage4();
         });
+    }
+
+    // YENİ: Bir kullanıcının belirtilen haftada tüm maçlara tahmin girip girmediğini kontrol eder
+    function userTahminGirdiMi(user, haftaIsmi) {
+        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
+        if (haftaMaclari.length === 0) return false;
+        for (let mId of haftaMaclari) {
+            let userPred = dbTahminler[mId] && dbTahminler[mId][user];
+            if (!userPred || userPred.ev === "" || userPred.dep === "" || userPred.ev === undefined || userPred.dep === undefined) return false;
+        }
+        return true;
     }
 
     function renderLoginTables() {
@@ -705,7 +754,9 @@
         let liveTbody = "";
         sortedLive.forEach((p, idx) => {
             let medal = idx === 0 ? "🥇 " : (idx === 1 ? "🥈 " : (idx === 2 ? "🥉 " : ""));
-            liveTbody += `<tr><td><b>${idx + 1}</b></td><td>${medal}${p.name}</td><td style="color:#dc2626; font-weight:800;">${p.puan} P</td></tr>`;
+            // YENİ: Tahminini tamamlayanlar için küçük yeşil tik
+            let tik = userTahminGirdiMi(p.name, h) ? '<span class="tick-badge" title="Tahminini Girdi ✅">✅</span>' : '';
+            liveTbody += `<tr><td><b>${idx + 1}</b></td><td>${medal}${p.name}${tik}</td><td style="color:#dc2626; font-weight:800;">${p.puan} P</td></tr>`;
         });
         const liveElem = document.getElementById('loginLiveTableBody');
         if (liveElem) liveElem.innerHTML = liveTbody;
@@ -913,7 +964,7 @@
 
             let userEv = (dbTahminler[mId] && dbTahminler[mId][currentUser]) ? dbTahminler[mId][currentUser].ev : "";
             let userDep = (dbTahminler[mId] && dbTahminler[mId][currentUser]) ? dbTahminler[mId][currentUser].dep : "";
-            let matchDisabled = (macBasladi || kilitliHafta || onayliMi || currentUser === "Yonetici") ? "disabled" : "";
+            let matchDisabled = (macBasladi || kilitliHafta || onayliMi || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
             let dateFormatted = m.tarih ? new Date(m.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : "Tarih Belirlenmedi";
 
             containerHtml += `
@@ -950,7 +1001,7 @@
         document.getElementById('p1Status').innerHTML = statusHtml;
         document.getElementById('p1MatchesContainer').innerHTML = containerHtml;
 
-        if (!herhangiMacVar || kilitliHafta || tumMaclarBasladi || onayliMi || currentUser === "Yonetici") {
+        if (!herhangiMacVar || kilitliHafta || tumMaclarBasladi || onayliMi || currentUser === "Yonetici" || guestMode) {
             document.getElementById('btnSubmitP1').classList.add('hidden');
         } else {
             document.getElementById('btnSubmitP1').classList.remove('hidden');
@@ -1389,7 +1440,7 @@
     }
 
     function onayKutusunuAc() {
-        if (!currentUser || currentUser === "Yonetici") { alert("Yönetici hesabı tahmin gönderemez!"); return; }
+        if (!currentUser || currentUser === "Yonetici" || guestMode) { alert("Yönetici/Misafir hesabı tahmin gönderemez!"); return; }
         const h = dbAyarlar.aktifHafta || "1. Hafta";
         const simdi = new Date().getTime();
         let eksikMaclar = [], kilitliMacVarMi = false;
@@ -1418,6 +1469,7 @@
 
     function submitTahminler() {
         onayKutusunuKapat();
+        if (guestMode) { alert("Misafir modunda tahmin gönderilemez!"); return; }
         const inputs = document.querySelectorAll('.p1-input');
         let updates = {};
         const h = dbAyarlar.aktifHafta;
@@ -1467,14 +1519,13 @@
     }
 
     /* ================================================================
-       ========== YENİ EKLENEN İSTATİSTİK FONKSİYONLARI ================
+       İSTATİSTİK FONKSİYONLARI
        ================================================================ */
 
     function renderPage7() {
         const stats = computeAllStats();
         renderStatsTable(stats);
         initComparisonSelects();
-        // Karşılaştırma sonucu zaten görünüyorsa yenile
         const resultBox = document.getElementById('comparisonResult');
         if (resultBox && resultBox.innerHTML.trim() !== "") {
             renderComparison();
@@ -1579,7 +1630,6 @@
             { key: 'enKotuHafta', label: '📉 En Kötü Hafta', suffix: '', higherBetter: null }
         ];
 
-        // Her satır için en iyi değeri bul (highlight için)
         let html = "";
         rows.forEach(r => {
             let values = oyuncular.map(o => stats[o][r.key]);
@@ -1729,12 +1779,10 @@
         const data1 = weeks.map(h => stats[p1].haftalikPuanlar[h] || 0);
         const data2 = weeks.map(h => stats[p2].haftalikPuanlar[h] || 0);
 
-        // Kümülatif toplam
         let cum1 = 0, cum2 = 0;
         const cumData1 = data1.map(v => cum1 += v);
         const cumData2 = data2.map(v => cum2 += v);
 
-        // Son oynanmış haftayı bul
         let lastPlayedWeek = -1;
         for (let i = 0; i < weeks.length; i++) {
             if (data1[i] > 0 || data2[i] > 0) lastPlayedWeek = i;
