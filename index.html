@@ -209,7 +209,6 @@
         <input type="password" id="loginPass" placeholder="Şifrenizi Girin" style="width:100%; margin: 8px 0 15px 0; padding: 10px; border-radius:6px; border:1px solid #ccc; font-size:14px;">
         <button type="button" onclick="login()" style="width:100%; padding:12px; font-size: 15px; background:var(--primary-color); color:white;">Giriş Yap</button>
 
-        <!-- YENİ: MİSAFİR GİRİŞ BAĞLANTISI -->
         <a href="javascript:void(0);" onclick="showGuestLiveScores()" class="guest-link">
             👀 Giriş Yapmadan Canlı Skorları Görüntüle
         </a>
@@ -288,15 +287,9 @@
         <div style="display:flex; gap:15px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px;">
             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                 <div><label style="font-size:13px;"><b>Aktif Hafta:</b></label>
-                <select id="adminAktifHafta" style="padding:4px;" onchange="onAdminHaftaChange()"></select></div>
+                <select id="adminAktifHafta" style="padding:4px;"></select></div>
                 <button type="button" onclick="adminHaftaGuncelle()" style="background:#d97706; color:white; padding:6px 12px;">Aktif Haftayı Kaydet</button>
             </div>
-        </div>
-        <div style="padding-top: 10px; border-top: 1px dashed #f59e0b; margin-bottom: 12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <label style="font-size:13px;"><b>⏱️ Haftalık Tahmin Kilit Saati:</b></label>
-            <input type="datetime-local" id="adminKilitTarihi" style="padding:4px; border-radius:4px; border:1px solid #ccc; font-size:13px;">
-            <button type="button" onclick="adminKilitTarihiKaydet()" style="background:#2563eb; color:white; padding:6px 12px; font-size:12px; border-radius:4px;">⏱️ Kilit Saatini Kaydet</button>
-            <span style="font-size:11px; color:#b45309;">* Bu tarihe kadar kimse başkasının tahminini göremez.</span>
         </div>
         <div style="padding-top: 10px; border-top: 1px dashed #f59e0b; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <label style="font-size:13px;"><b>🔑 Oyuncu Şifresi Sıfırla:</b></label>
@@ -355,7 +348,7 @@
     <!-- HAFTALIK ÖZET PUANLAR -->
     <div id="page5" class="page-content hidden">
         <h3 style="text-align:center; margin-bottom:5px;">📅 Haftalık Toplam Tahmin Puanları</h3>
-        <p style="text-align:center; font-size:12px; color:gray; margin-bottom:15px;">Tüm kullanıcılar tahmin girene veya kilit zamanı dolana kadar diğer oyuncuların skorları gizli kalır.</p>
+        <p style="text-align:center; font-size:12px; color:gray; margin-bottom:15px;">Her maç için, o maçın başlama saatine kadar veya tüm oyuncular tahminini tamamlayana kadar diğer oyuncuların skorları gizli kalır.</p>
         <div style="overflow-x:auto;">
             <table>
                 <thead>
@@ -415,10 +408,10 @@
             <div style="font-size:11px; color:#64748b;"><span style="display:inline-block; margin-right:8px;"><b>T:</b> Tahmin</span><span><b>P:</b> Kazanılan Puan</span></div>
         </div>
         <div id="p3AdminNote" class="admin-archive-note hidden">
-            <b>⚙️ Admin Modu:</b> Skor tahminleri, tahmin giriş süresi dolmadan (veya herkes tahminini tamamlamadan) önce <b>sizin için de gizlidir</b>. Süre dolduğunda aşağıdaki kutulardan tahminleri düzenleyebilirsiniz.
+            <b>⚙️ Admin Modu:</b> Tahminler, ilgili maçın başlama saati gelmeden (veya herkes tahminini tamamlamadan) önce <b>sizin için de gizlidir</b>. Maç başladığında aşağıdaki kutulardan tahminleri düzenleyebilirsiniz.
         </div>
         <div id="p3AdminHiddenNote" class="admin-archive-note hidden" style="background:#fee2e2; border-color:#ef4444; color:#991b1b;">
-            🔒 <b>Bu hafta için tahminler henüz herkese açık değil.</b> Tahmin kilit saati dolduğunda veya tüm oyuncular tahminlerini tamamladığında tahminler otomatik olarak görünür ve düzenlenebilir hale gelir.
+            🔒 <b>Bu hafta için tahminler henüz herkese açık değil.</b> Maç başlama saatleri geldiğinde veya tüm oyuncular tahminlerini tamamladığında tahminler otomatik olarak görünür ve düzenlenebilir hale gelir.
         </div>
         <div style="overflow-x:auto;">
             <table id="excelTable" class="archive-table">
@@ -577,7 +570,6 @@
     let dbMaclar = {};
     let dbTahminler = {};
     let dbAyarlar = { aktifHafta: "1. Hafta" };
-    let dbKilitTarihleri = {};
     let dbOnaylar = {};
     let timerInterval = null;
     let myChart = null;
@@ -650,7 +642,6 @@
         }
     }
 
-    // YENİ: Misafir modunda canlı skorları göster
     function showGuestLiveScores() {
         guestMode = true;
         currentUser = "Misafir";
@@ -660,19 +651,15 @@
         document.getElementById('mainScreen').classList.remove('hidden');
         document.getElementById('welcomeMsg').innerText = "👀 Misafir Görünümü — Canlı Skorlar";
 
-        // Ana menü butonunu gizle, geri dön butonunu göster
         document.getElementById('mainMenuBtn').style.display = 'none';
         document.getElementById('guestReturnBtn').classList.remove('hidden');
 
-        // Admin paneli gizle
         document.getElementById('adminPanel').classList.add('hidden');
         document.getElementById('btnMenu4').classList.add('hidden');
 
-        // Sadece Canlı Skorlar sayfasını göster
         document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
         document.getElementById('page2').classList.remove('hidden');
 
-        // Sayfayı yeniden çiz
         renderPage2();
         renderLoginTables();
     }
@@ -699,13 +686,11 @@
             dbMaclar = data.maclar || {};
             dbTahminler = data.tahminler || {};
             dbAyarlar = data.ayarlar || { aktifHafta: "1. Hafta" };
-            dbKilitTarihleri = data.kilitTarihleri || {};
             dbOnaylar = data.onaylar || {};
 
             if (ahSelect) ahSelect.value = dbAyarlar.aktifHafta || "1. Hafta";
             if (p4Select && !p4Select.dataset.userChanged) p4Select.value = dbAyarlar.aktifHafta || "1. Hafta";
 
-            onAdminHaftaChange();
             renderLoginTables();
             renderPage1();
             renderPage2();
@@ -717,7 +702,6 @@
         });
     }
 
-    // YENİ: Bir kullanıcının belirtilen haftada tüm maçlara tahmin girip girmediğini kontrol eder
     function userTahminGirdiMi(user, haftaIsmi) {
         let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
         if (haftaMaclari.length === 0) return false;
@@ -754,7 +738,6 @@
         let liveTbody = "";
         sortedLive.forEach((p, idx) => {
             let medal = idx === 0 ? "🥇 " : (idx === 1 ? "🥈 " : (idx === 2 ? "🥉 " : ""));
-            // YENİ: Tahminini tamamlayanlar için küçük yeşil tik
             let tik = userTahminGirdiMi(p.name, h) ? '<span class="tick-badge" title="Tahminini Girdi ✅">✅</span>' : '';
             liveTbody += `<tr><td><b>${idx + 1}</b></td><td>${medal}${p.name}${tik}</td><td style="color:#dc2626; font-weight:800;">${p.puan} P</td></tr>`;
         });
@@ -792,24 +775,12 @@
         if (allElem) allElem.innerHTML = allTbody;
     }
 
-    function onAdminHaftaChange() {
-        const selectedHafta = document.getElementById('adminAktifHafta').value;
-        const inputElem = document.getElementById('adminKilitTarihi');
-        if (inputElem) inputElem.value = dbKilitTarihleri[selectedHafta] || "";
-    }
-
     function switchPage(pageNum) {
         document.querySelectorAll('.menu-item-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
         const currentBtn = document.getElementById(`btnMenu${pageNum}`);
         if (currentBtn) currentBtn.classList.add('active');
         document.getElementById(`page${pageNum}`).classList.remove('hidden');
-    }
-
-    function isHaftaKilitli(haftaIsmi) {
-        const kilitTarihStr = dbKilitTarihleri[haftaIsmi];
-        if (!kilitTarihStr) return false;
-        return new Date().getTime() >= new Date(kilitTarihStr).getTime();
     }
 
     function serkanHaftayaKatildiMi(haftaIsmi) {
@@ -843,27 +814,22 @@
             if (!timerElem) return;
             const h = dbAyarlar.aktifHafta;
             const simdi = new Date().getTime();
-            const adminKilitStr = dbKilitTarihleri[h];
             let kilitTargetTime = Infinity;
-            if (adminKilitStr) {
-                kilitTargetTime = new Date(adminKilitStr).getTime();
-            } else {
-                Object.keys(dbMaclar).forEach(mId => {
-                    const m = dbMaclar[mId];
-                    if (m.hafta === h && m.tarih) {
-                        const mTime = new Date(m.tarih).getTime();
-                        if (mTime > simdi && mTime < kilitTargetTime) kilitTargetTime = mTime;
-                    }
-                });
-            }
+            Object.keys(dbMaclar).forEach(mId => {
+                const m = dbMaclar[mId];
+                if (m.hafta === h && m.tarih) {
+                    const mTime = new Date(m.tarih).getTime();
+                    if (mTime > simdi && mTime < kilitTargetTime) kilitTargetTime = mTime;
+                }
+            });
             if (kilitTargetTime === Infinity) {
-                timerElem.innerText = "⏳ Bu hafta için aktif son tahmin saati tanımlanmamış.";
+                timerElem.innerText = "⏳ Bu hafta için tahmin girilebilecek maç bulunmamaktadır.";
                 timerElem.className = "timer-box";
                 return;
             }
             const fark = kilitTargetTime - simdi;
             if (fark <= 0) {
-                timerElem.innerText = "🔒 Tahmin Süresi Doldu! (Skorlar Herkese Açıldı)";
+                timerElem.innerText = "🔒 Tüm maçlar başladı! Tahmin alımı kapandı.";
                 timerElem.className = "timer-box";
                 timerElem.style.color = "#dc2626";
                 return;
@@ -878,10 +844,10 @@
             const toplamSaat = fark / (1000 * 60 * 60);
             if (toplamSaat <= 24) {
                 timerElem.className = "timer-box timer-urgent";
-                timerElem.innerText = `🔥 SON 24 SAAT: ${sureMetni}`;
+                timerElem.innerText = `🔥 İLK MAÇA SON 24 SAAT: ${sureMetni}`;
             } else {
                 timerElem.className = "timer-box";
-                timerElem.innerText = `⏳ Tahmin Kilitlenmesine Kalan: ${sureMetni}`;
+                timerElem.innerText = `⏳ İlk Maç Başlangıcına Kalan: ${sureMetni}`;
             }
         }, 1000);
     }
@@ -941,7 +907,6 @@
         const simdi = new Date().getTime();
         const haftaKey = h.replace(/[^a-zA-Z0-9]/g, "");
         const onayliMi = (dbOnaylar[haftaKey] && dbOnaylar[haftaKey][currentUser]) ? true : false;
-        const kilitliHafta = isHaftaKilitli(h);
         const herkesGirdiMi = isHerkesTahminGirdiMi(h);
 
         let containerHtml = "";
@@ -964,7 +929,7 @@
 
             let userEv = (dbTahminler[mId] && dbTahminler[mId][currentUser]) ? dbTahminler[mId][currentUser].ev : "";
             let userDep = (dbTahminler[mId] && dbTahminler[mId][currentUser]) ? dbTahminler[mId][currentUser].dep : "";
-            let matchDisabled = (macBasladi || kilitliHafta || onayliMi || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
+            let matchDisabled = (macBasladi || onayliMi || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
             let dateFormatted = m.tarih ? new Date(m.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : "Tarih Belirlenmedi";
 
             containerHtml += `
@@ -994,14 +959,14 @@
         let statusHtml = "";
         if (!herhangiMacVar) statusHtml = `<span class="status-badge status-locked">⚠️ Bu hafta için maç tanımlanmamış.</span>`;
         else if (herkesGirdiMi) statusHtml = `<span class="status-badge status-open" style="background:#dbeafe; color:#1e40af;">🎉 Tüm Oyuncular Tahminlerini Tamamladı! (Kilitler Açıldı)</span>`;
-        else if (kilitliHafta || tumMaclarBasladi) statusHtml = `<span class="status-badge status-locked">🔒 Süre Doldu! Haftalık Tahminler Kilitlendi</span>`;
+        else if (tumMaclarBasladi) statusHtml = `<span class="status-badge status-locked">🔒 Tüm Maçlar Başladı! Tahmin Alımı Kapandı</span>`;
         else if (onayliMi) statusHtml = `<span class="status-badge status-locked">🔒 Tahminleriniz Kaydedildi ve Kilitlendi</span>`;
-        else statusHtml = `<span class="status-badge status-open">🔓 Tahmin Alımı Açık</span>`;
+        else statusHtml = `<span class="status-badge status-open">🔓 Tahmin Alımı Açık (Başlamamış Maçlar İçin)</span>`;
 
         document.getElementById('p1Status').innerHTML = statusHtml;
         document.getElementById('p1MatchesContainer').innerHTML = containerHtml;
 
-        if (!herhangiMacVar || kilitliHafta || tumMaclarBasladi || onayliMi || currentUser === "Yonetici" || guestMode) {
+        if (!herhangiMacVar || tumMaclarBasladi || onayliMi || currentUser === "Yonetici" || guestMode) {
             document.getElementById('btnSubmitP1').classList.add('hidden');
         } else {
             document.getElementById('btnSubmitP1').classList.remove('hidden');
@@ -1014,7 +979,6 @@
         document.getElementById('p2Title').innerText = `${h} Canlı Tahmin Tablosu`;
         document.getElementById('chartTitle').innerText = `📊 ${h} Oyuncu Puan Dağılımı`;
         const simdi = new Date().getTime();
-        const haftaKilitli = isHaftaKilitli(h);
         const herkesGirdiMi = isHerkesTahminGirdiMi(h);
 
         let haftalikPuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
@@ -1055,7 +1019,7 @@
             let playerCols = "";
             oyuncular.forEach(o => {
                 let hasPred = (dbTahminler[mId] && dbTahminler[mId][o] && dbTahminler[mId][o].ev !== "" && dbTahminler[mId][o].dep !== "");
-                const gosterilsinMi = (o === currentUser) || herkesGirdiMi || haftaKilitli || macBasladi;
+                const gosterilsinMi = (o === currentUser) || herkesGirdiMi || macBasladi;
                 let cellContent = "";
 
                 if (gosterilsinMi) {
@@ -1277,7 +1241,6 @@
         let tbody = "";
         let oyuncuToplamPuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
         let toplamDuzenlenebilirInput = 0;
-        let herhangiBirHaftaGorunur = false;
 
         Object.keys(dbMaclar).forEach(mId => {
             const m = dbMaclar[mId];
@@ -1289,10 +1252,8 @@
                 const simdi = new Date().getTime();
                 const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
                 const macBasladi = simdi >= mZamani;
-                const haftaKilitli = isHaftaKilitli(m.hafta);
                 const herkesGirdiMi = isHerkesTahminGirdiMi(m.hafta);
-                const gosterilsinMi = herkesGirdiMi || haftaKilitli || macBasladi;
-                if (gosterilsinMi) herhangiBirHaftaGorunur = true;
+                const gosterilsinMi = herkesGirdiMi || macBasladi;
 
                 let playerCols = "";
                 oyuncular.forEach(o => {
@@ -1443,15 +1404,13 @@
         if (!currentUser || currentUser === "Yonetici" || guestMode) { alert("Yönetici/Misafir hesabı tahmin gönderemez!"); return; }
         const h = dbAyarlar.aktifHafta || "1. Hafta";
         const simdi = new Date().getTime();
-        let eksikMaclar = [], kilitliMacVarMi = false;
-
-        if (isHaftaKilitli(h)) { alert("Bu hafta için belirlenen son tahmin süresi doldu!"); return; }
+        let eksikMaclar = [];
 
         Object.keys(dbMaclar).forEach(mId => {
             const m = dbMaclar[mId];
             if (m.hafta === h) {
                 const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
-                if (simdi >= mZamani) kilitliMacVarMi = true;
+                if (simdi >= mZamani) return; // Başlamış maçları kontrol etme
                 const evInput = document.getElementById(`input_ev_${mId}`);
                 const depInput = document.getElementById(`input_dep_${mId}`);
                 const evVal = evInput ? evInput.value.trim() : "";
@@ -1460,8 +1419,7 @@
             }
         });
 
-        if (kilitliMacVarMi) { alert("Bazı maçların başlama saati geçtiği için tahmin gönderilemez!"); return; }
-        if (eksikMaclar.length > 0) { alert("Lütfen tüm maçlara skor giriniz!\n\nEksik maçlar:\n• " + eksikMaclar.join("\n• ")); return; }
+        if (eksikMaclar.length > 0) { alert("Lütfen başlamamış tüm maçlara skor giriniz!\n\nEksik maçlar:\n• " + eksikMaclar.join("\n• ")); return; }
         document.getElementById('confirmModal').classList.remove('hidden');
     }
 
@@ -1503,13 +1461,6 @@
         if (!confirm("Aktif haftayı güncellemek istediğinize emin misiniz?")) return;
         const h = document.getElementById('adminAktifHafta').value;
         db.ref('ayarlar').update({ aktifHafta: h }).then(() => alert("✅ Aktif hafta güncellendi."));
-    }
-
-    function adminKilitTarihiKaydet() {
-        const selectedHafta = document.getElementById('adminAktifHafta').value;
-        const dtVal = document.getElementById('adminKilitTarihi').value;
-        if (!dtVal) { alert("Lütfen geçerli bir tarih ve saat giriniz!"); return; }
-        db.ref(`kilitTarihleri/${selectedHafta}`).set(dtVal).then(() => alert(`✅ ${selectedHafta} için tahmin kilit saati kaydedildi: ${dtVal}`)).catch(err => alert("Hata: " + err.message));
     }
 
     function adminSifreSifirla() {
