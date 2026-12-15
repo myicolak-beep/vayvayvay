@@ -7,8 +7,6 @@
     <!-- Firebase CDN -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --bg-color: #f0f4f8;
@@ -152,26 +150,6 @@
         .admin-edit-input:focus { outline: 2px solid #f59e0b; background: #ffffff; }
         .admin-archive-note { background: #fef3c7; border: 1px dashed #f59e0b; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; color: #92400e; }
 
-        /* ========== İSTATİSTİK SAYFASI STİLLERİ ========== */
-        .stat-row-highlight { background: #f8fafc; }
-        .stat-table td { font-weight: 600; }
-        .stat-table td:first-child { text-align: left; padding-left: 10px; font-weight: 700; color: #334155; background: #f1f5f9; }
-
-        .compare-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; justify-content: center; }
-        .compare-select { flex: 1; min-width: 140px; padding: 10px; border-radius: 8px; border: 2px solid #cbd5e1; font-weight: bold; font-size: 14px; background: #fff; }
-        .compare-vs { font-weight: 900; font-size: 18px; color: #dc2626; background: #fef2f2; padding: 6px 12px; border-radius: 50%; border: 2px solid #fecaca; }
-
-        .compare-winner-banner { text-align: center; padding: 15px; border-radius: 10px; margin-bottom: 18px; font-weight: 900; font-size: 16px; }
-        .compare-banner-p1 { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 2px solid #f59e0b; }
-        .compare-banner-p2 { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border: 2px solid #f59e0b; }
-        .compare-banner-tie { background: #e0e7ff; color: #3730a3; border: 2px solid #a5b4fc; }
-
-        .compare-table td { font-size: 13px; }
-        .compare-better-cell { background: #dcfce7 !important; color: #15803d; font-weight: 900; }
-        .compare-worse-cell { background: #fee2e2 !important; color: #991b1b; font-weight: 700; }
-
-        .stat-medal { font-size: 15px; }
-
         /* ========== MİSAFİR MODU STİLLERİ ========== */
         .guest-link { display:block; text-align:center; margin-top:12px; padding:10px; background:#f1f5f9; color:#1e40af; font-size:13px; border-radius:6px; border:1px dashed #93c5fd; font-weight:bold; text-decoration:none; transition: all 0.2s ease; }
         .guest-link:hover { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
@@ -179,13 +157,116 @@
         .guest-return-btn:hover { background: #475569 !important; }
         .tick-badge { color: #16a34a; font-size: 13px; margin-left: 4px; }
 
+        /* ========== BÜYÜK ÖDÜL BANNER (YENİ) ========== */
+        .kasa-buyuk-odul-banner {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #d97706 100%);
+            color: white;
+            padding: 28px 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 25px rgba(217, 119, 6, 0.4);
+            border: 3px solid #fef3c7;
+            position: relative;
+            overflow: hidden;
+        }
+        .kasa-buyuk-odul-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            animation: bannerShine 4s infinite;
+            pointer-events: none;
+        }
+        @keyframes bannerShine {
+            0% { transform: translate(-30%, -30%); }
+            50% { transform: translate(30%, 30%); }
+            100% { transform: translate(-30%, -30%); }
+        }
+        .buyuk-odul-baslik {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        .buyuk-odul-rakam {
+            font-size: 46px;
+            font-weight: 900;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.35);
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .buyuk-odul-alt {
+            font-size: 11px;
+            font-weight: 700;
+            opacity: 0.95;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== KAZANAN SIRALAMASI (YENİ) ========== */
+        .kasa-kazanan-siralama {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+        }
+        .kasa-kazanan-item {
+            display: flex;
+            align-items: center;
+            padding: 11px 14px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            gap: 12px;
+            transition: transform 0.15s ease;
+        }
+        .kasa-kazanan-item:last-child {
+            margin-bottom: 0;
+        }
+        .kasa-kazanan-item:hover {
+            transform: translateX(3px);
+        }
+        .kasa-kazanan-rank {
+            font-size: 17px;
+            font-weight: 900;
+            color: #64748b;
+            min-width: 32px;
+            text-align: center;
+        }
+        .kasa-kazanan-isim {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 800;
+        }
+        .kasa-kazanan-tutar {
+            font-size: 15px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
         @media (max-width: 600px) {
             .archive-table { font-size: 9px; }
             .archive-table th { padding: 4px 1px; font-size: 9px; }
             .live-match-teams { font-size: 10px; }
             .admin-edit-input { width: 26px; height: 22px; font-size: 10px; }
-            .stat-table { font-size: 10px; }
-            .compare-select { font-size: 12px; }
+            .buyuk-odul-baslik { font-size: 15px; letter-spacing: 2px; }
+            .buyuk-odul-rakam { font-size: 34px; }
+            .kasa-kazanan-isim { font-size: 13px; }
+            .kasa-kazanan-tutar { font-size: 13px; }
+            .kasa-kazanan-rank { font-size: 14px; min-width: 24px; }
         }
     </style>
 </head>
@@ -254,7 +335,6 @@
         <button class="menu-item-btn" id="btnMenu5" onclick="selectPageFromMenu(5)">📊 Haftalık Özet</button>
         <button class="menu-item-btn" id="btnMenu8" onclick="selectPageFromMenu(8)">💰 Kasa & Borç Hesabı</button>
         <button class="menu-item-btn" id="btnMenu3" onclick="selectPageFromMenu(3)">Sezon Arşivi</button>
-        <button class="menu-item-btn" id="btnMenu7" onclick="selectPageFromMenu(7)">📈 İstatistikler</button>
         <button class="menu-item-btn" id="btnMenu6" onclick="selectPageFromMenu(6)">📜 Puan Kuralları</button>
         <button class="menu-item-btn menu-item-admin hidden" id="btnMenu4" onclick="selectPageFromMenu(4)">⚙️ Admin Paneli</button>
     </div>
@@ -339,10 +419,6 @@
                 <tfoot id="p2LiveTableFoot"></tfoot>
             </table>
         </div>
-        <div class="chart-card">
-            <h4 id="chartTitle" style="margin-bottom:15px; color:#1e293b; text-align:left;">📊 Aktif Hafta Puan Dağılımı</h4>
-            <div style="position: relative; height: 260px; width: 100%;"><canvas id="weeklyChart"></canvas></div>
-        </div>
     </div>
 
     <!-- HAFTALIK ÖZET PUANLAR -->
@@ -369,13 +445,16 @@
             <h4 style="margin-bottom:5px; color:#1e293b;">👑 Toplam Hafta Birincilikleri</h4>
             <p style="text-align:center; font-size:12px; color:gray; margin-bottom:20px;">En yüksek puan alarak haftayı 1. bitiren oyunculara <b>+1 Birincilik Rozeti</b> eklenir.</p>
             <div id="winnerRankingList" class="ranking-list"></div>
-            <div style="position: relative; height: 280px; width: 100%; margin-top:20px;"><canvas id="winnerChart"></canvas></div>
         </div>
     </div>
 
     <!-- HAFTALIK KASA VE BORÇ HESABI -->
     <div id="page8" class="page-content hidden">
-        <h3 style="text-align:center; margin-bottom:5px;">💰 HAFTALIK KASA VE BORÇ DÜZENİ</h3>
+        <h3 style="text-align:center; margin-bottom:15px;">💰 HAFTALIK KASA VE BORÇ DÜZENİ</h3>
+
+        <!-- YENİ: BÜYÜK ÖDÜL BANNER + KAZANAN SIRALAMASI -->
+        <div id="p8BigBanner"></div>
+
         <p style="text-align:center; font-size:12px; color:#64748b; margin-bottom:15px;">
             Kaybedenler <b>-350 TL</b> borçlanır (100 TL kasaya, 250 TL kazananlara). <b>Serkan</b> kaybettiğinde ise kasaya aktarım yapmaz, sadece kazanan(lar)a <b>-250 TL</b> öder.
         </p>
@@ -433,51 +512,6 @@
             </table>
         </div>
         <button type="button" id="btnAdminSaveArchive" onclick="adminSaveArchivePredictions()" class="btn-submit hidden" style="background-color:#d97706; margin-top:15px;">💾 Tahminleri Kaydet</button>
-    </div>
-
-    <!-- İSTATİSTİKLER -->
-    <div id="page7" class="page-content hidden">
-        <h3 style="text-align:center; margin-bottom:5px;">📈 Detaylı İstatistikler</h3>
-        <p style="text-align:center; font-size:12px; color:#64748b; margin-bottom:20px;">
-            Sezon boyunca oynanan tüm maçlardan otomatik hesaplanan istatistikler
-        </p>
-
-        <div class="chart-card" style="margin-top:0;">
-            <h4 style="margin-bottom:15px; color:#1e293b; text-align:left;">📊 Oyuncu Bazlı Genel İstatistikler</h4>
-            <div style="overflow-x:auto;">
-                <table class="archive-table stat-table">
-                    <thead>
-                        <tr>
-                            <th style="width:26%;">İstatistik</th>
-                            <th style="background:#e67e22; color:#fff;">Umut</th>
-                            <th style="background:#c0392b; color:#fff;">ibrahim</th>
-                            <th style="background:#1a252f; color:#fff;">Özkan</th>
-                            <th style="background:#d4ac0d; color:#2c3e50;">Onur</th>
-                            <th style="background:#8b5cf6; color:#fff;">Serkan</th>
-                        </tr>
-                    </thead>
-                    <tbody id="p7StatsTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="chart-card">
-            <h4 style="margin-bottom:15px; color:#1e293b; text-align:left;">⚔️ Oyuncu Karşılaştırma (Head to Head)</h4>
-            <p style="text-align:center; font-size:12px; color:gray; margin-bottom:15px;">İki oyuncuyu seçin ve istatistiklerini karşılaştırın.</p>
-
-            <div class="compare-controls">
-                <select id="statPlayer1" class="compare-select"></select>
-                <div class="compare-vs">VS</div>
-                <select id="statPlayer2" class="compare-select"></select>
-                <button type="button" onclick="renderComparison()" style="background:var(--primary-color); color:white; padding:10px 22px; border-radius:8px; font-weight:bold; font-size:14px;">🔍 Karşılaştır</button>
-            </div>
-
-            <div id="comparisonResult"></div>
-
-            <div id="comparisonChartBox" style="position: relative; height: 280px; width: 100%; margin-top: 20px; display: none;">
-                <canvas id="comparisonChart"></canvas>
-            </div>
-        </div>
     </div>
 
     <!-- PUANLAMA KURALLARI -->
@@ -572,9 +606,6 @@
     let dbAyarlar = { aktifHafta: "1. Hafta" };
     let dbOnaylar = {};
     let timerInterval = null;
-    let myChart = null;
-    let winnerChartInstance = null;
-    let comparisonChartInstance = null;
     let guestMode = false;
 
     document.addEventListener("DOMContentLoaded", () => { initApp(); });
@@ -696,7 +727,6 @@
             renderPage2();
             renderPage3();
             renderPage5();
-            renderPage7();
             renderPage8();
             if (currentUser === "Yonetici") renderPage4();
         });
@@ -977,7 +1007,6 @@
     function renderPage2() {
         const h = dbAyarlar.aktifHafta || "1. Hafta";
         document.getElementById('p2Title').innerText = `${h} Canlı Tahmin Tablosu`;
-        document.getElementById('chartTitle').innerText = `📊 ${h} Oyuncu Puan Dağılımı`;
         const simdi = new Date().getTime();
         const herkesGirdiMi = isHerkesTahminGirdiMi(h);
 
@@ -1084,23 +1113,6 @@
 
         let tfootHtml = `<tr class="archive-footer-row"><td colspan="2" style="text-align:right; padding-right:8px; letter-spacing:0.5px; color:#1e293b; font-size:11px;">🏆 <b>${h.toUpperCase()} CANLI TOPLAM:</b></td>${footerPlayerCols}</tr>`;
         document.getElementById('p2LiveTableFoot').innerHTML = tfootHtml;
-        renderWeeklyChart(haftalikPuanlar);
-    }
-
-    function renderWeeklyChart(puanlar) {
-        const ctx = document.getElementById('weeklyChart').getContext('2d');
-        let chartData = oyuncular.map(o => puanlar[o]);
-        const bgColors = oyuncular.map(o => oyuncuTekRenk[o]);
-        if (myChart) myChart.destroy();
-        myChart = new Chart(ctx, {
-            type: 'bar',
-            data: { labels: oyuncular, datasets: [{ label: 'Haftalık Toplanan Puan', data: chartData, backgroundColor: bgColors, borderRadius: 6, borderWidth: 1 }] },
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (context) { return context.raw + ' Puan'; } } } },
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
-            }
-        });
     }
 
     function renderPage5() {
@@ -1141,24 +1153,6 @@
             rankHtml += `<div class="ranking-item" style="background: ${item.renk}"><div>${index + 1}. ${crown}${item.isim}</div><div>${item.puan} Kez Birinci 🏆</div></div>`;
         });
         document.getElementById('winnerRankingList').innerHTML = rankHtml;
-        renderWinnerChart(sortedWinners);
-    }
-
-    function renderWinnerChart(sortedWinners) {
-        const ctx = document.getElementById('winnerChart').getContext('2d');
-        const labels = sortedWinners.map(item => item.isim);
-        const data = sortedWinners.map(item => item.puan);
-        const bgColors = sortedWinners.map(item => item.renk);
-        if (winnerChartInstance) winnerChartInstance.destroy();
-        winnerChartInstance = new Chart(ctx, {
-            type: 'bar',
-            data: { labels: labels, datasets: [{ label: 'Toplam Hafta Birinciliği Sayısı', data: data, backgroundColor: bgColors, borderRadius: 6, borderWidth: 1 }] },
-            options: {
-                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (context) { return context.raw + ' Kez Hafta Birincisi'; } } } },
-                scales: { x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f5f9' } }, y: { grid: { display: false } } }
-            }
-        });
     }
 
     function renderPage8() {
@@ -1222,6 +1216,44 @@
 
         if (oynananHaftaSayisi === 0) tbodyHtml = `<tr><td colspan="7" style="padding:20px; color:#94a3b8; font-weight:bold;">Henüz tamamlanmış/oynanmış hafta verisi bulunmamaktadır.</td></tr>`;
         document.getElementById('p8CombinedTableBody').innerHTML = tbodyHtml;
+
+        // ========== YENİ: BÜYÜK ÖDÜL BANNER + KAZANAN SIRALAMASI ==========
+        let kazananSirali = oyuncular.map(o => ({
+            isim: o,
+            net: oyuncuSezonlukNet[o],
+            renk: oyuncuTekRenk[o]
+        })).sort((a, b) => {
+            if (b.net !== a.net) return b.net - a.net;
+            return a.isim.localeCompare(b.isim);
+        });
+
+        let kazananHtml = "";
+        kazananSirali.forEach((item, idx) => {
+            let medal = idx === 0 && item.net > 0 ? "🥇 " : (idx === 1 && item.net > 0 ? "🥈 " : (idx === 2 && item.net > 0 ? "🥉 " : ""));
+            let netClass = item.net > 0 ? 'text-win' : (item.net < 0 ? 'text-loss' : '');
+            let netPrefix = item.net > 0 ? '+' : '';
+            kazananHtml += `
+                <div class="kasa-kazanan-item" style="border-left: 5px solid ${item.renk};">
+                    <div class="kasa-kazanan-rank">${idx + 1}.</div>
+                    <div class="kasa-kazanan-isim">${medal}<span style="color:${item.renk}; font-weight:900;">${item.isim}</span></div>
+                    <div class="kasa-kazanan-tutar ${netClass}">${netPrefix}${item.net.toFixed(0)} TL</div>
+                </div>
+            `;
+        });
+
+        let bigBannerHtml = `
+            <div class="kasa-buyuk-odul-banner">
+                <div class="buyuk-odul-baslik">🏆 BÜYÜK ÖDÜL 🏆</div>
+                <div class="buyuk-odul-rakam">+${toplamSezonlukKasa} TL</div>
+                <div class="buyuk-odul-alt">Kasadaki Birikim</div>
+            </div>
+            <div class="kasa-kazanan-siralama">
+                <h4 style="margin-bottom: 12px; color:#1e293b; text-align:left;">👑 Kazanan Sıralaması (Net Kâr)</h4>
+                ${kazananHtml}
+            </div>
+        `;
+        document.getElementById('p8BigBanner').innerHTML = bigBannerHtml;
+        // ========== YENİ BÖLÜM SONU ==========
 
         let footerPlayerCols = "";
         oyuncular.forEach(o => {
@@ -1410,7 +1442,7 @@
             const m = dbMaclar[mId];
             if (m.hafta === h) {
                 const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
-                if (simdi >= mZamani) return; // Başlamış maçları kontrol etme
+                if (simdi >= mZamani) return;
                 const evInput = document.getElementById(`input_ev_${mId}`);
                 const depInput = document.getElementById(`input_dep_${mId}`);
                 const evVal = evInput ? evInput.value.trim() : "";
@@ -1467,328 +1499,6 @@
         const secilenOyuncu = document.getElementById('resetUserSelect').value;
         if (!confirm(`${secilenOyuncu} isimli kullanıcının şifresi '1234' olarak sıfırlanacak. Onaylıyor musunuz?`)) return;
         db.ref(`sifreler/${secilenOyuncu}`).set({ sifre: "1234", sifreDegisti: false }).then(() => alert(`✅ ${secilenOyuncu} şifresi '1234' olarak sıfırlandı!`)).catch(err => alert("Hata: " + err.message));
-    }
-
-    /* ================================================================
-       İSTATİSTİK FONKSİYONLARI
-       ================================================================ */
-
-    function renderPage7() {
-        const stats = computeAllStats();
-        renderStatsTable(stats);
-        initComparisonSelects();
-        const resultBox = document.getElementById('comparisonResult');
-        if (resultBox && resultBox.innerHTML.trim() !== "") {
-            renderComparison();
-        }
-    }
-
-    function computeAllStats() {
-        let stats = {};
-        oyuncular.forEach(o => {
-            stats[o] = {
-                toplamMac: 0,
-                toplamPuan: 0,
-                tamSkor: 0,
-                dogruTaraf: 0,
-                yanlis: 0,
-                girilmedi: 0,
-                surprizBonus: 0,
-                derbiPuan: 0,
-                derbiMac: 0,
-                buyuklerMac: 0,
-                haftalikPuanlar: {}
-            };
-        });
-
-        Object.keys(dbMaclar).forEach(mId => {
-            const m = dbMaclar[mId];
-            if (m.gEv === undefined || m.gEv === "" || m.gDep === undefined || m.gDep === "") return;
-
-            const gEv = parseInt(m.gEv);
-            const gDep = parseInt(m.gDep);
-            const evB = big3.includes(m.ev);
-            const depB = big3.includes(m.dep);
-            const derbi = evB && depB;
-            const buyuklerMaci = evB || depB;
-
-            oyuncular.forEach(o => {
-                const t = dbTahminler[mId] && dbTahminler[mId][o];
-                if (!t || t.ev === "" || t.ev === undefined || t.dep === "" || t.dep === undefined) {
-                    stats[o].girilmedi++;
-                    return;
-                }
-
-                stats[o].toplamMac++;
-                const tEv = parseInt(t.ev);
-                const tDep = parseInt(t.dep);
-                const p = puanHesapla(m.ev, m.dep, gEv, gDep, tEv, tDep);
-                stats[o].toplamPuan += p;
-
-                if (!stats[o].haftalikPuanlar[m.hafta]) stats[o].haftalikPuanlar[m.hafta] = 0;
-                stats[o].haftalikPuanlar[m.hafta] += p;
-
-                const gS = gEv > gDep ? 1 : (gEv < gDep ? 2 : 0);
-                const tS = tEv > tDep ? 1 : (tEv < tDep ? 2 : 0);
-
-                if (gS === tS) {
-                    if (gEv === tEv && gDep === tDep) stats[o].tamSkor++;
-                    else stats[o].dogruTaraf++;
-
-                    if (buyuklerMaci && !derbi) {
-                        const bPuanKaybetti = (evB && gS !== 1) || (depB && gS !== 2);
-                        if (bPuanKaybetti) stats[o].surprizBonus++;
-                    }
-                } else {
-                    stats[o].yanlis++;
-                }
-
-                if (derbi) { stats[o].derbiPuan += p; stats[o].derbiMac++; }
-                if (buyuklerMaci) stats[o].buyuklerMac++;
-            });
-        });
-
-        oyuncular.forEach(o => {
-            let bestWeek = "-", bestP = -1, worstWeek = "-", worstP = Infinity;
-            Object.keys(stats[o].haftalikPuanlar).forEach(h => {
-                const p = stats[o].haftalikPuanlar[h];
-                if (p > bestP) { bestP = p; bestWeek = h.replace('. Hafta', ''); }
-                if (p < worstP) { worstP = p; worstWeek = h.replace('. Hafta', ''); }
-            });
-            stats[o].enIyiHafta = bestWeek !== "-" ? `${bestWeek}. Hafta (${bestP} P)` : "-";
-            stats[o].enKotuHafta = worstWeek !== "-" ? `${worstWeek}. Hafta (${worstP} P)` : "-";
-            stats[o].ortalama = stats[o].toplamMac > 0 ? (stats[o].toplamPuan / stats[o].toplamMac).toFixed(2) : "0.00";
-            stats[o].basariYuzdesi = stats[o].toplamMac > 0 ? (((stats[o].tamSkor + stats[o].dogruTaraf) / stats[o].toplamMac) * 100).toFixed(1) : "0.0";
-            stats[o].tamSkorYuzdesi = stats[o].toplamMac > 0 ? ((stats[o].tamSkor / stats[o].toplamMac) * 100).toFixed(1) : "0.0";
-        });
-
-        return stats;
-    }
-
-    function renderStatsTable(stats) {
-        const rows = [
-            { key: 'toplamMac', label: '🎯 Toplam Tahmin', suffix: '', higherBetter: true },
-            { key: 'toplamPuan', label: '⭐ Toplam Puan', suffix: ' P', higherBetter: true },
-            { key: 'ortalama', label: '📊 Maç Başına Ort. Puan', suffix: '', higherBetter: true, numeric: true },
-            { key: 'tamSkor', label: '🎯 Tam Skor Sayısı', suffix: '', higherBetter: true },
-            { key: 'dogruTaraf', label: '✅ Doğru Taraf (Skor Değil)', suffix: '', higherBetter: true },
-            { key: 'yanlis', label: '❌ Yanlış Tahmin', suffix: '', higherBetter: false },
-            { key: 'basariYuzdesi', label: '📈 Başarı Yüzdesi', suffix: '%', higherBetter: true, numeric: true },
-            { key: 'surprizBonus', label: '⚡ Sürpriz Bonus Sayısı', suffix: '', higherBetter: true },
-            { key: 'derbiPuan', label: '🔥 Derbi Puanı', suffix: ' P', higherBetter: true },
-            { key: 'derbiMac', label: '🏟️ Oynanan Derbi Maçı', suffix: '', higherBetter: true },
-            { key: 'enIyiHafta', label: '🏆 En İyi Hafta', suffix: '', higherBetter: null },
-            { key: 'enKotuHafta', label: '📉 En Kötü Hafta', suffix: '', higherBetter: null }
-        ];
-
-        let html = "";
-        rows.forEach(r => {
-            let values = oyuncular.map(o => stats[o][r.key]);
-            let maxVal = null;
-            let isNumericRow = r.higherBetter !== null;
-
-            if (isNumericRow) {
-                if (r.higherBetter) {
-                    maxVal = Math.max(...values.map(v => parseFloat(v) || 0));
-                } else {
-                    let minNonZero = Math.min(...values.filter(v => (parseFloat(v) || 0) > 0).map(v => parseFloat(v)));
-                    maxVal = isFinite(minNonZero) ? minNonZero : null;
-                }
-            }
-
-            html += `<tr class="stat-row-highlight"><td>${r.label}</td>`;
-            oyuncular.forEach(o => {
-                let val = stats[o][r.key];
-                let valStr = (typeof val === 'number') ? `${val}${r.suffix}` : val;
-                let isBest = false;
-
-                if (isNumericRow && maxVal !== null) {
-                    let numVal = parseFloat(val) || 0;
-                    isBest = (r.higherBetter && numVal === maxVal && maxVal > 0) ||
-                             (!r.higherBetter && numVal === maxVal && numVal > 0);
-                }
-
-                let style = isBest ? 'background:#fef08a; color:#854d0e; font-weight:900;' : '';
-                let medal = isBest ? ' 🏅' : '';
-                html += `<td style="${style}">${valStr}${medal}</td>`;
-            });
-            html += `</tr>`;
-        });
-
-        document.getElementById('p7StatsTableBody').innerHTML = html;
-    }
-
-    function initComparisonSelects() {
-        const s1 = document.getElementById('statPlayer1');
-        const s2 = document.getElementById('statPlayer2');
-        if (!s1 || !s2) return;
-
-        if (s1.options.length === 0) {
-            oyuncular.forEach(o => {
-                s1.innerHTML += `<option value="${o}">${o}</option>`;
-                s2.innerHTML += `<option value="${o}">${o}</option>`;
-            });
-            s1.value = "Umut";
-            s2.value = "ibrahim";
-        }
-    }
-
-    function renderComparison() {
-        const p1 = document.getElementById('statPlayer1').value;
-        const p2 = document.getElementById('statPlayer2').value;
-
-        const resultBox = document.getElementById('comparisonResult');
-        const chartBox = document.getElementById('comparisonChartBox');
-
-        if (p1 === p2) {
-            resultBox.innerHTML = '<div style="text-align:center; padding:20px; color:#dc2626; font-weight:bold; background:#fee2e2; border-radius:8px;">⚠️ Lütfen iki farklı oyuncu seçin!</div>';
-            chartBox.style.display = 'none';
-            return;
-        }
-
-        const stats = computeAllStats();
-        const s1 = stats[p1];
-        const s2 = stats[p2];
-
-        const metrics = [
-            { key: 'toplamPuan', label: 'Toplam Puan', suffix: ' P', higherBetter: true, numeric: true, weight: 3 },
-            { key: 'ortalama', label: 'Maç Başına Ortalama', suffix: '', higherBetter: true, numeric: true, weight: 2 },
-            { key: 'tamSkor', label: 'Tam Skor Sayısı', suffix: '', higherBetter: true, weight: 3 },
-            { key: 'dogruTaraf', label: 'Doğru Taraf', suffix: '', higherBetter: true, weight: 2 },
-            { key: 'basariYuzdesi', label: 'Başarı Yüzdesi', suffix: '%', higherBetter: true, numeric: true, weight: 2 },
-            { key: 'surprizBonus', label: 'Sürpriz Bonus', suffix: '', higherBetter: true, weight: 1 },
-            { key: 'derbiPuan', label: 'Derbi Puanı', suffix: ' P', higherBetter: true, weight: 2 },
-            { key: 'yanlis', label: 'Yanlış Tahmin (az iyi)', suffix: '', higherBetter: false, weight: 1 }
-        ];
-
-        let p1Score = 0, p2Score = 0;
-        let rowsHtml = "";
-
-        metrics.forEach(m => {
-            let v1 = s1[m.key], v2 = s2[m.key];
-            let n1 = m.numeric ? parseFloat(v1) : (parseFloat(v1) || 0);
-            let n2 = m.numeric ? parseFloat(v2) : (parseFloat(v2) || 0);
-
-            let p1Better = m.higherBetter ? (n1 > n2) : (n1 < n2);
-            let p2Better = m.higherBetter ? (n2 > n1) : (n2 < n1);
-            let equal = (n1 === n2);
-
-            if (p1Better) p1Score += m.weight;
-            if (p2Better) p2Score += m.weight;
-
-            let v1Str = `${v1}${m.suffix}`;
-            let v2Str = `${v2}${m.suffix}`;
-
-            let c1 = p1Better ? 'compare-better-cell' : (p2Better ? 'compare-worse-cell' : '');
-            let c2 = p2Better ? 'compare-better-cell' : (p1Better ? 'compare-worse-cell' : '');
-
-            let mark1 = p1Better ? '✅' : (p2Better ? '❌' : '➖');
-            let mark2 = p2Better ? '✅' : (p1Better ? '❌' : '➖');
-
-            rowsHtml += `<tr>
-                <td style="font-weight:700; padding:8px; text-align:left;">${m.label}</td>
-                <td class="${c1}" style="padding:8px; font-weight:bold;">${v1Str} ${mark1}</td>
-                <td class="${c2}" style="padding:8px; font-weight:bold;">${v2Str} ${mark2}</td>
-            </tr>`;
-        });
-
-        let banner = "";
-        if (p1Score > p2Score) {
-            banner = `<div class="compare-winner-banner compare-banner-p1">🏆 ${p1} daha üstün! (Skor: ${p1Score} - ${p2Score})</div>`;
-        } else if (p2Score > p1Score) {
-            banner = `<div class="compare-winner-banner compare-banner-p2">🏆 ${p2} daha üstün! (Skor: ${p2Score} - ${p1Score})</div>`;
-        } else {
-            banner = `<div class="compare-winner-banner compare-banner-tie">⚖️ Berabere! (${p1Score} - ${p2Score})</div>`;
-        }
-
-        let resultHtml = `
-            ${banner}
-            <div style="overflow-x:auto;">
-                <table class="archive-table compare-table">
-                    <thead>
-                        <tr>
-                            <th style="width:40%;">Metrik</th>
-                            <th style="background:${oyuncuTekRenk[p1]}; width:30%;">${p1}</th>
-                            <th style="background:${oyuncuTekRenk[p2]}; width:30%;">${p2}</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rowsHtml}</tbody>
-                </table>
-            </div>
-        `;
-
-        resultBox.innerHTML = resultHtml;
-        chartBox.style.display = 'block';
-        renderComparisonChart(p1, p2, stats);
-    }
-
-    function renderComparisonChart(p1, p2, stats) {
-        const ctx = document.getElementById('comparisonChart').getContext('2d');
-        const weeks = [];
-        for (let i = 1; i <= 34; i++) weeks.push(`${i}. Hafta`);
-
-        const data1 = weeks.map(h => stats[p1].haftalikPuanlar[h] || 0);
-        const data2 = weeks.map(h => stats[p2].haftalikPuanlar[h] || 0);
-
-        let cum1 = 0, cum2 = 0;
-        const cumData1 = data1.map(v => cum1 += v);
-        const cumData2 = data2.map(v => cum2 += v);
-
-        let lastPlayedWeek = -1;
-        for (let i = 0; i < weeks.length; i++) {
-            if (data1[i] > 0 || data2[i] > 0) lastPlayedWeek = i;
-        }
-        if (lastPlayedWeek < 0) lastPlayedWeek = 0;
-
-        const labels = weeks.slice(0, lastPlayedWeek + 1).map(w => w.replace('. Hafta', 'H'));
-        const finalCum1 = cumData1.slice(0, lastPlayedWeek + 1);
-        const finalCum2 = cumData2.slice(0, lastPlayedWeek + 1);
-
-        if (comparisonChartInstance) comparisonChartInstance.destroy();
-
-        comparisonChartInstance = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        label: p1,
-                        data: finalCum1,
-                        borderColor: oyuncuTekRenk[p1],
-                        backgroundColor: oyuncuTekRenk[p1] + '22',
-                        tension: 0.3,
-                        fill: true,
-                        borderWidth: 3,
-                        pointRadius: 4,
-                        pointBackgroundColor: oyuncuTekRenk[p1]
-                    },
-                    {
-                        label: p2,
-                        data: finalCum2,
-                        borderColor: oyuncuTekRenk[p2],
-                        backgroundColor: oyuncuTekRenk[p2] + '22',
-                        tension: 0.3,
-                        fill: true,
-                        borderWidth: 3,
-                        pointRadius: 4,
-                        pointBackgroundColor: oyuncuTekRenk[p2]
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                plugins: {
-                    legend: { position: 'top', labels: { font: { size: 14, weight: 'bold' } } },
-                    tooltip: { callbacks: { label: function (context) { return context.dataset.label + ': ' + context.raw + ' Puan'; } } }
-                },
-                scales: {
-                    y: { beginAtZero: true, title: { display: true, text: 'Kümülatif Puan' }, grid: { color: '#f1f5f9' } },
-                    x: { title: { display: true, text: 'Hafta' }, grid: { display: false } }
-                }
-            }
-        });
     }
 </script>
 </body>
