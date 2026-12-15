@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Var Mısınız İddaaya</title>
+    <title>Tahmin Ligi — Süper Lig Tahmin Oyunu</title>
     <!-- Firebase CDN -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -101,9 +101,6 @@
 
         .text-win { color: #16a34a; font-weight: 900; }
         .text-loss { color: #dc2626; font-weight: 900; }
-        .text-kasa-amt { color: #d97706; font-weight: 900; }
-        .kasa-cell-win { background-color: #dcfce7; border-radius: 6px; padding: 4px; border: 1px solid #86efac; }
-        .kasa-cell-loss { background-color: #fee2e2; border-radius: 6px; padding: 4px; border: 1px solid #fca5a5; }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
         .modal-box { background: white; padding: 25px; border-radius: 10px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
@@ -157,116 +154,11 @@
         .guest-return-btn:hover { background: #475569 !important; }
         .tick-badge { color: #16a34a; font-size: 13px; margin-left: 4px; }
 
-        /* ========== BÜYÜK ÖDÜL BANNER (YENİ) ========== */
-        .kasa-buyuk-odul-banner {
-            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #d97706 100%);
-            color: white;
-            padding: 28px 20px;
-            border-radius: 16px;
-            text-align: center;
-            margin-bottom: 18px;
-            box-shadow: 0 8px 25px rgba(217, 119, 6, 0.4);
-            border: 3px solid #fef3c7;
-            position: relative;
-            overflow: hidden;
-        }
-        .kasa-buyuk-odul-banner::before {
-            content: '';
-            position: absolute;
-            top: -50%; left: -50%;
-            width: 200%; height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
-            animation: bannerShine 4s infinite;
-            pointer-events: none;
-        }
-        @keyframes bannerShine {
-            0% { transform: translate(-30%, -30%); }
-            50% { transform: translate(30%, 30%); }
-            100% { transform: translate(-30%, -30%); }
-        }
-        .buyuk-odul-baslik {
-            font-size: 20px;
-            font-weight: 900;
-            letter-spacing: 4px;
-            text-transform: uppercase;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.25);
-            margin-bottom: 8px;
-            position: relative;
-            z-index: 1;
-        }
-        .buyuk-odul-rakam {
-            font-size: 46px;
-            font-weight: 900;
-            text-shadow: 0 3px 10px rgba(0,0,0,0.35);
-            margin-bottom: 6px;
-            position: relative;
-            z-index: 1;
-            line-height: 1;
-            letter-spacing: -1px;
-        }
-        .buyuk-odul-alt {
-            font-size: 11px;
-            font-weight: 700;
-            opacity: 0.95;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* ========== KAZANAN SIRALAMASI (YENİ) ========== */
-        .kasa-kazanan-siralama {
-            background: #f8fafc;
-            border-radius: 12px;
-            padding: 18px;
-            margin-bottom: 20px;
-            border: 2px solid #e2e8f0;
-        }
-        .kasa-kazanan-item {
-            display: flex;
-            align-items: center;
-            padding: 11px 14px;
-            background: white;
-            border-radius: 10px;
-            margin-bottom: 8px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-            gap: 12px;
-            transition: transform 0.15s ease;
-        }
-        .kasa-kazanan-item:last-child {
-            margin-bottom: 0;
-        }
-        .kasa-kazanan-item:hover {
-            transform: translateX(3px);
-        }
-        .kasa-kazanan-rank {
-            font-size: 17px;
-            font-weight: 900;
-            color: #64748b;
-            min-width: 32px;
-            text-align: center;
-        }
-        .kasa-kazanan-isim {
-            flex: 1;
-            font-size: 15px;
-            font-weight: 800;
-        }
-        .kasa-kazanan-tutar {
-            font-size: 15px;
-            font-weight: 900;
-            white-space: nowrap;
-        }
-
         @media (max-width: 600px) {
             .archive-table { font-size: 9px; }
             .archive-table th { padding: 4px 1px; font-size: 9px; }
             .live-match-teams { font-size: 10px; }
             .admin-edit-input { width: 26px; height: 22px; font-size: 10px; }
-            .buyuk-odul-baslik { font-size: 15px; letter-spacing: 2px; }
-            .buyuk-odul-rakam { font-size: 34px; }
-            .kasa-kazanan-isim { font-size: 13px; }
-            .kasa-kazanan-tutar { font-size: 13px; }
-            .kasa-kazanan-rank { font-size: 14px; min-width: 24px; }
         }
     </style>
 </head>
@@ -274,7 +166,7 @@
 
 <!-- GİRİŞ EKRANI -->
 <div class="container" id="loginScreen" style="max-width:450px; margin-top: 20px;">
-    <h2>🔥 VAR MISINIZ İDDAAYA</h2>
+    <h2>⚽ TAHMİN LİGİ</h2>
     <div>
         <label><b>Kullanıcı Seçin:</b></label>
         <select id="loginUser" style="width:100%; margin: 8px 0 15px 0; padding: 10px; border-radius:6px; border:1px solid #ccc; font-size:14px;">
@@ -333,7 +225,6 @@
         <button class="menu-item-btn active" id="btnMenu1" onclick="selectPageFromMenu(1)">Tahmin Girişi</button>
         <button class="menu-item-btn" id="btnMenu2" onclick="selectPageFromMenu(2)">Canlı Skorlar</button>
         <button class="menu-item-btn" id="btnMenu5" onclick="selectPageFromMenu(5)">📊 Haftalık Özet</button>
-        <button class="menu-item-btn" id="btnMenu8" onclick="selectPageFromMenu(8)">💰 Kasa & Borç Hesabı</button>
         <button class="menu-item-btn" id="btnMenu3" onclick="selectPageFromMenu(3)">Sezon Arşivi</button>
         <button class="menu-item-btn" id="btnMenu6" onclick="selectPageFromMenu(6)">📜 Puan Kuralları</button>
         <button class="menu-item-btn menu-item-admin hidden" id="btnMenu4" onclick="selectPageFromMenu(4)">⚙️ Admin Paneli</button>
@@ -424,7 +315,7 @@
     <!-- HAFTALIK ÖZET PUANLAR -->
     <div id="page5" class="page-content hidden">
         <h3 style="text-align:center; margin-bottom:5px;">📅 Haftalık Toplam Tahmin Puanları</h3>
-        <p style="text-align:center; font-size:12px; color:gray; margin-bottom:15px;">Her maç için, o maçın başlama saatine kadar veya tüm oyuncular tahminini tamamlayana kadar diğer oyuncuların skorları gizli kalır.</p>
+        <p style="text-align:center; font-size:12px; color:gray; margin-bottom:15px;">Giriş yapan tüm oyuncular tüm tahminleri görebilir.</p>
         <div style="overflow-x:auto;">
             <table>
                 <thead>
@@ -448,35 +339,6 @@
         </div>
     </div>
 
-    <!-- HAFTALIK KASA VE BORÇ HESABI -->
-    <div id="page8" class="page-content hidden">
-        <h3 style="text-align:center; margin-bottom:15px;">💰 HAFTALIK KASA VE BORÇ DÜZENİ</h3>
-
-        <!-- YENİ: BÜYÜK ÖDÜL BANNER + KAZANAN SIRALAMASI -->
-        <div id="p8BigBanner"></div>
-
-        <p style="text-align:center; font-size:12px; color:#64748b; margin-bottom:15px;">
-            Kaybedenler <b>-350 TL</b> borçlanır (100 TL kasaya, 250 TL kazananlara). <b>Serkan</b> kaybettiğinde ise kasaya aktarım yapmaz, sadece kazanan(lar)a <b>-250 TL</b> öder.
-        </p>
-        <div style="overflow-x:auto;">
-            <table class="archive-table">
-                <thead>
-                    <tr>
-                        <th style="width:10%;">Hafta</th>
-                        <th style="width:15%; background:#e67e22; color:#fff;">Umut</th>
-                        <th style="width:15%; background:#c0392b; color:#fff;">ibrahim</th>
-                        <th style="width:15%; background:#1a252f; color:#fff;">Özkan</th>
-                        <th style="width:15%; background:#d4ac0d; color:#2c3e50;">Onur</th>
-                        <th style="width:15%; background:#8b5cf6; color:#fff;">Serkan</th>
-                        <th style="width:15%; background:#d97706; color:#fff;">🏦 Kasa (+100/k)</th>
-                    </tr>
-                </thead>
-                <tbody id="p8CombinedTableBody"></tbody>
-                <tfoot id="p8CombinedTableFoot"></tfoot>
-            </table>
-        </div>
-    </div>
-
     <!-- TÜM HAFTALAR (SEZON ARŞİVİ) -->
     <div id="page3" class="page-content hidden">
         <div style="margin-bottom: 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
@@ -487,10 +349,10 @@
             <div style="font-size:11px; color:#64748b;"><span style="display:inline-block; margin-right:8px;"><b>T:</b> Tahmin</span><span><b>P:</b> Kazanılan Puan</span></div>
         </div>
         <div id="p3AdminNote" class="admin-archive-note hidden">
-            <b>⚙️ Admin Modu:</b> Tahminler, ilgili maçın başlama saati gelmeden (veya herkes tahminini tamamlamadan) önce <b>sizin için de gizlidir</b>. Maç başladığında aşağıdaki kutulardan tahminleri düzenleyebilirsiniz.
+            <b>⚙️ Admin Modu:</b> Maç başladıktan sonra veya herkes tahmin girdikten sonra aşağıdaki kutulardan tahminleri düzenleyebilirsiniz.
         </div>
         <div id="p3AdminHiddenNote" class="admin-archive-note hidden" style="background:#fee2e2; border-color:#ef4444; color:#991b1b;">
-            🔒 <b>Bu hafta için tahminler henüz herkese açık değil.</b> Maç başlama saatleri geldiğinde veya tüm oyuncular tahminlerini tamamladığında tahminler otomatik olarak görünür ve düzenlenebilir hale gelir.
+            🔒 <b>Bu hafta için maçlar henüz başlamadı ve herkes tahminini tamamlamadı.</b> Bu yüzden tahminler düzenlenemez. Maç başlama saatleri geldiğinde veya tüm oyuncular tahminlerini tamamladığında düzenleme açılır.
         </div>
         <div style="overflow-x:auto;">
             <table id="excelTable" class="archive-table">
@@ -516,7 +378,7 @@
 
     <!-- PUANLAMA KURALLARI -->
     <div id="page6" class="page-content hidden">
-        <h3 style="margin-bottom:20px; color:#1e293b;">📋 Liderlik Portalı Puanlama Sistemi</h3>
+        <h3 style="margin-bottom:20px; color:#1e293b;">📋 Tahmin Ligi Puanlama Sistemi</h3>
         <div class="rule-card">
             <h4><span class="rule-badge">STANDART MAÇLAR</span> Normal Karşılaşmalar</h4>
             <p><strong>• Doğru Taraf / Kazananı Bilmek:</strong> 1 Puan<br><strong>• Tam Skoru Bilmek:</strong> 4 Puan</p>
@@ -585,7 +447,6 @@
 
     const big3 = ["Galatasaray", "Fenerbahçe", "Beşiktaş"];
     const oyuncular = ["Umut", "ibrahim", "Özkan", "Onur", "Serkan"];
-    const kasaOyunculari = ["Umut", "ibrahim", "Özkan", "Onur"];
 
     const oyuncuTekRenk = {
         "Umut": "#e67e22", "ibrahim": "#c0392b", "Özkan": "#1a252f", "Onur": "#d4ac0d", "Serkan": "#8b5cf6"
@@ -727,7 +588,6 @@
             renderPage2();
             renderPage3();
             renderPage5();
-            renderPage8();
             if (currentUser === "Yonetici") renderPage4();
         });
     }
@@ -813,23 +673,30 @@
         document.getElementById(`page${pageNum}`).classList.remove('hidden');
     }
 
-    function serkanHaftayaKatildiMi(haftaIsmi) {
-        let hNum = parseInt(haftaIsmi);
-        if (hNum > 6) return true;
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
-        for (let mId of haftaMaclari) {
-            let t = dbTahminler[mId] && dbTahminler[mId]["Serkan"];
-            if (t && t.ev !== "" && t.ev !== undefined) return true;
-        }
-        return false;
-    }
-
+    // ========== GÜNCELLENDİ: Aktif oyuncu bazlı "herkes girdi mi" kontrolü ==========
     function isHerkesTahminGirdiMi(haftaIsmi) {
         let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
         if (haftaMaclari.length === 0) return false;
-        let kontrolOyunculari = serkanHaftayaKatildiMi(haftaIsmi) ? oyuncular : kasaOyunculari;
+
+        // Bu hafta en az bir maça tam tahmin giren oyuncular "aktif" sayılır
+        let aktifOyuncular = [];
+        for (let o of oyuncular) {
+            let buHaftaGirdi = false;
+            for (let mId of haftaMaclari) {
+                let userPred = dbTahminler[mId] && dbTahminler[mId][o];
+                if (userPred && userPred.ev !== "" && userPred.ev !== undefined && userPred.dep !== "" && userPred.dep !== undefined) {
+                    buHaftaGirdi = true;
+                    break;
+                }
+            }
+            if (buHaftaGirdi) aktifOyuncular.push(o);
+        }
+
+        if (aktifOyuncular.length === 0) return false;
+
+        // Aktif oyuncuların hepsi TÜM maçlara tahmin girmiş mi?
         for (let mId of haftaMaclari) {
-            for (let o of kontrolOyunculari) {
+            for (let o of aktifOyuncular) {
                 let userPred = dbTahminler[mId] && dbTahminler[mId][o];
                 if (!userPred || userPred.ev === "" || userPred.dep === "" || userPred.ev === undefined || userPred.dep === undefined) return false;
             }
@@ -988,7 +855,7 @@
 
         let statusHtml = "";
         if (!herhangiMacVar) statusHtml = `<span class="status-badge status-locked">⚠️ Bu hafta için maç tanımlanmamış.</span>`;
-        else if (herkesGirdiMi) statusHtml = `<span class="status-badge status-open" style="background:#dbeafe; color:#1e40af;">🎉 Tüm Oyuncular Tahminlerini Tamamladı! (Kilitler Açıldı)</span>`;
+        else if (herkesGirdiMi) statusHtml = `<span class="status-badge status-open" style="background:#dbeafe; color:#1e40af;">🎉 Tüm Aktif Oyuncular Tahminlerini Tamamladı!</span>`;
         else if (tumMaclarBasladi) statusHtml = `<span class="status-badge status-locked">🔒 Tüm Maçlar Başladı! Tahmin Alımı Kapandı</span>`;
         else if (onayliMi) statusHtml = `<span class="status-badge status-locked">🔒 Tahminleriniz Kaydedildi ve Kilitlendi</span>`;
         else statusHtml = `<span class="status-badge status-open">🔓 Tahmin Alımı Açık (Başlamamış Maçlar İçin)</span>`;
@@ -1045,10 +912,13 @@
                 });
             }
 
+            // ========== GÜNCELLENDİ: Yeni gizlilik kuralı ==========
+            // Giriş yapan herkes her şeyi görsün (gizlilik yok)
+            // Misafir ise sadece maç başladıysa VEYA herkes girdiyse görsün
             let playerCols = "";
             oyuncular.forEach(o => {
                 let hasPred = (dbTahminler[mId] && dbTahminler[mId][o] && dbTahminler[mId][o].ev !== "" && dbTahminler[mId][o].dep !== "");
-                const gosterilsinMi = (o === currentUser) || herkesGirdiMi || macBasladi;
+                const gosterilsinMi = guestMode ? (herkesGirdiMi || macBasladi) : true;
                 let cellContent = "";
 
                 if (gosterilsinMi) {
@@ -1155,118 +1025,6 @@
         document.getElementById('winnerRankingList').innerHTML = rankHtml;
     }
 
-    function renderPage8() {
-        let haftalikMatrix = getHaftalikVeriler();
-        let tbodyHtml = "";
-        let toplamSezonlukKasa = 0;
-        let oyuncuSezonlukNet = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
-
-        const kurucuKaybedenCezasi = 350;
-        const serkanKaybedenCezasi = 250;
-        const kasayaAktarilan = 100;
-        const kazananHavuzunaKalan = 250;
-        let oynananHaftaSayisi = 0;
-
-        for (let i = 1; i <= 34; i++) {
-            let hName = `${i}. Hafta`;
-            let hData = haftalikMatrix[hName];
-            if (hData.oynandi) {
-                oynananHaftaSayisi++;
-                let serkanKatildi = serkanHaftayaKatildiMi(hName);
-                let aktifOyuncular = ["Umut", "ibrahim", "Özkan", "Onur"];
-                if (serkanKatildi) aktifOyuncular.push("Serkan");
-
-                let maxP = -1;
-                aktifOyuncular.forEach(o => { if (hData[o] > maxP) maxP = hData[o]; });
-
-                let kazananlar = [], kaybedenler = [];
-                if (maxP >= 0) {
-                    aktifOyuncular.forEach(o => { if (hData[o] === maxP && maxP > 0) kazananlar.push(o); else kaybedenler.push(o); });
-                }
-
-                let kurucuKaybedenler = kaybedenler.filter(o => o !== "Serkan");
-                let serkanKaybetti = kaybedenler.includes("Serkan");
-                let kurucuKaybedenSayisi = kurucuKaybedenler.length;
-                let kazananSayisi = kazananlar.length;
-                let haftaKasaTutar = kurucuKaybedenSayisi * kasayaAktarilan;
-                toplamSezonlukKasa += haftaKasaTutar;
-                let toplamHavuz = (kurucuKaybedenSayisi * kazananHavuzunaKalan) + (serkanKaybetti ? serkanKaybedenCezasi : 0);
-                let kisiBasiKazanc = kazananSayisi > 0 ? (toplamHavuz / kazananSayisi) : 0;
-
-                let playerCols = "";
-                oyuncular.forEach(o => {
-                    if (o === "Serkan" && !serkanKatildi) {
-                        playerCols += `<td><div class="archive-pred-cell" style="background:#f1f5f9; border-radius:6px; padding:4px;"><span class="archive-tahmin-val" style="font-size:10px; color:#94a3b8;">➖ Oynamadı</span><div class="archive-divider"></div><span style="font-size:11px; font-weight:800; color:#94a3b8;">0 TL</span></div></td>`;
-                    } else {
-                        let isWinner = kazananlar.includes(o);
-                        let net = 0;
-                        if (isWinner) net = kisiBasiKazanc;
-                        else net = (o === "Serkan") ? -serkanKaybedenCezasi : -kurucuKaybedenCezasi;
-                        oyuncuSezonlukNet[o] += net;
-                        let netClass = net > 0 ? 'text-win' : (net < 0 ? 'text-loss' : '');
-                        let bgCellClass = isWinner ? 'kasa-cell-win' : 'kasa-cell-loss';
-                        let netPrefix = net > 0 ? '+' : '';
-                        playerCols += `<td><div class="archive-pred-cell ${bgCellClass}"><span class="archive-tahmin-val" style="font-size:10px;">${isWinner ? '👑 Kazandı' : '❌ Kaybetti'}</span><div class="archive-divider"></div><span class="${netClass}">${netPrefix}${net.toFixed(0)} TL</span></div></td>`;
-                    }
-                });
-
-                tbodyHtml += `<tr><td style="font-weight:800; color:#1e293b;">${i}. Hafta</td>${playerCols}<td style="background:#fffbeb;"><div class="archive-pred-cell"><span style="font-size:9px; color:#b45309; font-weight:700;">+100×${kurucuKaybedenSayisi} Oyuncu</span><div class="archive-divider"></div><span class="text-kasa-amt">+${haftaKasaTutar} TL</span></div></td></tr>`;
-            }
-        }
-
-        if (oynananHaftaSayisi === 0) tbodyHtml = `<tr><td colspan="7" style="padding:20px; color:#94a3b8; font-weight:bold;">Henüz tamamlanmış/oynanmış hafta verisi bulunmamaktadır.</td></tr>`;
-        document.getElementById('p8CombinedTableBody').innerHTML = tbodyHtml;
-
-        // ========== YENİ: BÜYÜK ÖDÜL BANNER + KAZANAN SIRALAMASI ==========
-        let kazananSirali = oyuncular.map(o => ({
-            isim: o,
-            net: oyuncuSezonlukNet[o],
-            renk: oyuncuTekRenk[o]
-        })).sort((a, b) => {
-            if (b.net !== a.net) return b.net - a.net;
-            return a.isim.localeCompare(b.isim);
-        });
-
-        let kazananHtml = "";
-        kazananSirali.forEach((item, idx) => {
-            let medal = idx === 0 && item.net > 0 ? "🥇 " : (idx === 1 && item.net > 0 ? "🥈 " : (idx === 2 && item.net > 0 ? "🥉 " : ""));
-            let netClass = item.net > 0 ? 'text-win' : (item.net < 0 ? 'text-loss' : '');
-            let netPrefix = item.net > 0 ? '+' : '';
-            kazananHtml += `
-                <div class="kasa-kazanan-item" style="border-left: 5px solid ${item.renk};">
-                    <div class="kasa-kazanan-rank">${idx + 1}.</div>
-                    <div class="kasa-kazanan-isim">${medal}<span style="color:${item.renk}; font-weight:900;">${item.isim}</span></div>
-                    <div class="kasa-kazanan-tutar ${netClass}">${netPrefix}${item.net.toFixed(0)} TL</div>
-                </div>
-            `;
-        });
-
-        let bigBannerHtml = `
-            <div class="kasa-buyuk-odul-banner">
-                <div class="buyuk-odul-baslik">🏆 BÜYÜK ÖDÜL 🏆</div>
-                <div class="buyuk-odul-rakam">+${toplamSezonlukKasa} TL</div>
-                <div class="buyuk-odul-alt">Kasadaki Birikim</div>
-            </div>
-            <div class="kasa-kazanan-siralama">
-                <h4 style="margin-bottom: 12px; color:#1e293b; text-align:left;">👑 Kazanan Sıralaması (Net Kâr)</h4>
-                ${kazananHtml}
-            </div>
-        `;
-        document.getElementById('p8BigBanner').innerHTML = bigBannerHtml;
-        // ========== YENİ BÖLÜM SONU ==========
-
-        let footerPlayerCols = "";
-        oyuncular.forEach(o => {
-            let net = oyuncuSezonlukNet[o];
-            let netClass = net > 0 ? 'text-win' : (net < 0 ? 'text-loss' : '');
-            let netPrefix = net > 0 ? '+' : '';
-            footerPlayerCols += `<td><div class="archive-footer-total"><span style="font-size:9px; opacity:0.7;">${o} (Net)</span><span class="${netClass}" style="font-size:12px; font-weight:900;">${netPrefix}${net.toFixed(0)} TL</span></div></td>`;
-        });
-
-        let tfootHtml = `<tr class="archive-footer-row"><td style="text-align:center; color:#1e293b; font-size:11px;">🏆 <b>SEZON TOPLAMI</b></td>${footerPlayerCols}<td style="background:#fef3c7;"><div class="archive-footer-total"><span style="font-size:9px; color:#b45309; font-weight:bold;">KASA BİRİKİMİ</span><span style="color:#d97706; font-size:13px; font-weight:900;">+${toplamSezonlukKasa} TL</span></div></td></tr>`;
-        document.getElementById('p8CombinedTableFoot').innerHTML = tfootHtml;
-    }
-
     function renderPage3() {
         const secilenHafta = document.getElementById('p3HaftaFilter').value;
         const isAdmin = (currentUser === "Yonetici");
@@ -1285,7 +1043,11 @@
                 const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
                 const macBasladi = simdi >= mZamani;
                 const herkesGirdiMi = isHerkesTahminGirdiMi(m.hafta);
-                const gosterilsinMi = herkesGirdiMi || macBasladi;
+
+                // ========== GÜNCELLENDİ ==========
+                // Giriş yapan herkes her şeyi görsün (arşiv sayfasına zaten sadece giriş yapanlar geliyor)
+                // Admin düzenlemesi: sadece maç başladıysa VEYA herkes girdiyse açık
+                const duzenlenebilirMi = isAdmin && (macBasladi || herkesGirdiMi);
 
                 let playerCols = "";
                 oyuncular.forEach(o => {
@@ -1293,12 +1055,12 @@
                     let tEv = hasPred ? dbTahminler[mId][o].ev : "";
                     let tDep = hasPred ? dbTahminler[mId][o].dep : "";
                     let pVal = null;
-                    if (gosterilsinMi && gercekEv !== "" && hasPred && tEv !== "" && tDep !== "") {
+                    if (gercekEv !== "" && hasPred && tEv !== "" && tDep !== "") {
                         pVal = puanHesapla(m.ev, m.dep, parseInt(gercekEv), parseInt(gercekDep), parseInt(tEv), parseInt(tDep));
                         oyuncuToplamPuanlar[o] += pVal;
                     }
 
-                    if (isAdmin && gosterilsinMi) {
+                    if (duzenlenebilirMi) {
                         toplamDuzenlenebilirInput++;
                         let pStr = pVal !== null ? `+${pVal} P` : "-";
                         let pCls = (pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero";
@@ -1306,19 +1068,13 @@
                         return;
                     }
 
-                    if (gosterilsinMi) {
-                        if (hasPred) {
-                            let tStr = `${tEv}-${tDep}`;
-                            let pStr = pVal !== null ? `+${pVal} P` : "-";
-                            let pCls = (pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero";
-                            playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span class="archive-tahmin-val">${tStr}</span><div class="archive-divider"></div><span class="${pCls}">${pStr}</span></div></td>`;
-                        } else {
-                            playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div></td>`;
-                        }
+                    if (hasPred) {
+                        let tStr = `${tEv}-${tDep}`;
+                        let pStr = pVal !== null ? `+${pVal} P` : "-";
+                        let pCls = (pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero";
+                        playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span class="archive-tahmin-val">${tStr}</span><div class="archive-divider"></div><span class="${pCls}">${pStr}</span></div></td>`;
                     } else {
-                        let text = hasPred ? "🟢 Girildi" : "🔴 Girilmedi";
-                        let color = hasPred ? "#16a34a" : "#ef4444";
-                        playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; font-weight:700; color:${color};">${text}</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">🔒 Gizli</span></div></td>`;
+                        playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div></td>`;
                     }
                 });
 
