@@ -112,7 +112,7 @@
 
         .rule-card { background: #f8fafc; border-left: 5px solid var(--primary-color); padding: 15px; margin-bottom: 15px; border-radius: 0 8px 8px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
         .rule-card h4 { text-align: left; margin: 0 0 8px 0; color: #1e293b; font-size: 16px; }
-        .rule-card p { margin: 0; font-size: 14px; color: #475569; line-height: 1.5; }
+        .rule-card p { margin: 0; font-size: 14px; color: #475569; line-height: 1.6; }
         .rule-badge { display: inline-block; background: #dbeafe; color: #1e40af; font-weight: bold; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-right: 5px; }
 
         .chart-card { background: #ffffff; border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 25px; }
@@ -122,6 +122,8 @@
         .matches-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 15px; margin-bottom: 20px; }
         .match-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); display: flex; flex-direction: column; align-items: center; justify-content: space-between; transition: transform 0.2s ease, box-shadow 0.2s ease; position: relative; }
         .match-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .match-card.locked-card { background: #f1f5f9; opacity: 0.92; }
+        .match-card.locked-card::after { content: "🔒"; position: absolute; top: 8px; right: 8px; font-size: 16px; }
         .match-date-badge { font-size: 11px; color: #d97706; background: #fffbeb; border: 1px solid #fde68a; padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; font-weight: 700; }
         .teams-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px; }
         .team-box { display: flex; flex-direction: column; align-items: center; width: 42%; text-align: center; }
@@ -134,6 +136,7 @@
         .btn-counter:active:not(:disabled) { background: #94a3b8; color: white; }
         .btn-counter:disabled { opacity: 0.4; cursor: not-allowed; }
         .score-input-card { width: 38px; height: 34px; text-align: center; font-size: 16px; font-weight: bold; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; color: #0f172a; }
+        .score-input-card:disabled { background: #e2e8f0; color: #64748b; }
         .score-divider { font-weight: bold; font-size: 18px; color: #64748b; }
 
         .p2-header-summary { display: flex; justify-content: space-between; align-items: center; background: var(--header-bg); color: white; padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
@@ -390,6 +393,20 @@
         <div class="rule-card" style="border-left-color: #dc2626;">
             <h4><span class="rule-badge" style="background:#fee2e2; color:#991b1b;">DERBİ MAÇLARI</span> Dev Derbiler</h4>
             <p>3 Büyüklerin kendi arasındaki maçlarında: <strong>Taraf 4 Puan</strong>, <strong>Tam Skor 7 Puan</strong> kazandırır.</p>
+        </div>
+
+        <h3 style="margin-top:25px; margin-bottom:20px; color:#1e293b;">⏰ Tahmin Süreci ve Koşullar</h3>
+        <div class="rule-card" style="border-left-color:#16a34a; background:#f0fdf4;">
+            <h4><span class="rule-badge" style="background:#dcfce7; color:#166534;">GİRİŞ &amp; TAHMİN SÜRECİ</span> Zamanlama ve Zorunluluklar</h4>
+            <p>
+                <strong>1. Giriş Zorunlu:</strong> Aktif haftaya ait maçlar başlamadan önce giriş yapmanız gerekir. Tahmin girebilmek için mutlaka giriş yapmış olmanız zorunludur.<br><br>
+                <strong>2. Başlayan Maçlara Tahmin Girilemez:</strong> Maç başladığı anda o maç için tahmin girişi kilitlenir. Başlamış maçlara skor giremezsiniz.<br><br>
+                <strong>3. Eksiksiz Tahmin Zorunlu:</strong> Tahminlerinizi kaydederken aktif haftadaki başlamamış tüm maçlara skor girmeniz zorunludur. Eksik tahminle kayıt yapılamaz.<br><br>
+                <strong>4. Tahmin Onayı Kesindir:</strong> "Tamam" tuşuna bastığınızda tahminleriniz kesinleşir ve bir daha değiştirilemez. Kaydettikten sonra skorları düzeltemezsiniz.<br><br>
+                <strong>5. Tahmin Görürlük:</strong> Tahminini gönderen kullanıcılar diğer kullanıcıların da tahminlerini görebilir. Henüz tahmin göndermemiş kullanıcılar diğerlerinin tahminlerini göremez.<br><br>
+                <strong>6. Kısmi Tahmin Aktifliği:</strong> Başlayan maçlara tahmin girilemese de, henüz başlamamış maçlara tahmin girmeye aktif olarak devam edebilirsiniz. Yeni eklenen maçlar için de tahmin girebilirsiniz.<br><br>
+                <strong>7. Misafir Görünümü:</strong> Misafir modunda sadece başlamış maçların tahminleri görülebilir. Tüm kullanıcılar tahminlerini tamamladıysa tüm tahminler görünür.
+            </p>
         </div>
     </div>
 
@@ -673,12 +690,11 @@
         document.getElementById(`page${pageNum}`).classList.remove('hidden');
     }
 
-    // ========== GÜNCELLENDİ: Aktif oyuncu bazlı "herkes girdi mi" kontrolü ==========
+    // ========== Aktif oyuncu bazlı "herkes girdi mi" kontrolü ==========
     function isHerkesTahminGirdiMi(haftaIsmi) {
         let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
         if (haftaMaclari.length === 0) return false;
 
-        // Bu hafta en az bir maça tam tahmin giren oyuncular "aktif" sayılır
         let aktifOyuncular = [];
         for (let o of oyuncular) {
             let buHaftaGirdi = false;
@@ -694,9 +710,22 @@
 
         if (aktifOyuncular.length === 0) return false;
 
-        // Aktif oyuncuların hepsi TÜM maçlara tahmin girmiş mi?
         for (let mId of haftaMaclari) {
             for (let o of aktifOyuncular) {
+                let userPred = dbTahminler[mId] && dbTahminler[mId][o];
+                if (!userPred || userPred.ev === "" || userPred.dep === "" || userPred.ev === undefined || userPred.dep === undefined) return false;
+            }
+        }
+        return true;
+    }
+
+    // ========== "Tüm kullanıcılar" (strict, 5 oyuncu) tamamladı mı? (Misafir görünürlüğü için) ==========
+    function isTumKullanicilarTamam(haftaIsmi) {
+        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
+        if (haftaMaclari.length === 0) return false;
+
+        for (let o of oyuncular) {
+            for (let mId of haftaMaclari) {
                 let userPred = dbTahminler[mId] && dbTahminler[mId][o];
                 if (!userPred || userPred.ev === "" || userPred.dep === "" || userPred.ev === undefined || userPred.dep === undefined) return false;
             }
@@ -798,6 +827,7 @@
         input.value = newVal;
     }
 
+    // ========== GÜNCELLENDİ: Kural 4, 6'ya uygun per-maç kilit mantığı ==========
     function renderPage1() {
         const h = dbAyarlar.aktifHafta || "1. Hafta";
         document.getElementById('p1Title').innerText = `${h} Tahmin Paneli`;
@@ -807,8 +837,8 @@
         const herkesGirdiMi = isHerkesTahminGirdiMi(h);
 
         let containerHtml = "";
-        let tumMaclarBasladi = true;
         let herhangiMacVar = false;
+        let herhangiDuzenlenebilirVar = false;
 
         let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === h)
             .sort((a, b) => {
@@ -822,16 +852,25 @@
             herhangiMacVar = true;
             const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
             const macBasladi = simdi >= mZamani;
-            if (!macBasladi) tumMaclarBasladi = false;
 
             let userEv = (dbTahminler[mId] && dbTahminler[mId][currentUser]) ? dbTahminler[mId][currentUser].ev : "";
             let userDep = (dbTahminler[mId] && dbTahminler[mId][currentUser]) ? dbTahminler[mId][currentUser].dep : "";
-            let matchDisabled = (macBasladi || onayliMi || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
+            const hasUserPred = userEv !== "" && userDep !== "" && userEv !== undefined && userDep !== undefined;
+
+            // PER-MAÇ KİLİT:
+            // - Maç başladıysa → kilitli (Kural 2)
+            // - Onaylıysa VE bu maça kullanıcı tahmin girdiyse → kilitli (Kural 4)
+            // - Onaylıysa AMA bu maça kullanıcı tahmin girmediyse (yeni eklenen maç) → AÇIK (Kural 6)
+            // - Admin/Misafir → her zaman kilitli
+            const matchDisabled = (macBasladi || (onayliMi && hasUserPred) || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
+
+            if (matchDisabled === "") herhangiDuzenlenebilirVar = true;
+
             let dateFormatted = m.tarih ? new Date(m.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : "Tarih Belirlenmedi";
 
             containerHtml += `
-            <div class="match-card">
-                <div class="match-date-badge">🗓️ ${dateFormatted} ${macBasladi ? '(Başladı/Kilitli)' : ''}</div>
+            <div class="match-card ${matchDisabled ? 'locked-card' : ''}">
+                <div class="match-date-badge">🗓️ ${dateFormatted} ${macBasladi ? '(Başladı)' : ''}</div>
                 <div class="teams-header">
                     <div class="team-box"><span>${m.ev}</span></div>
                     <div class="vs-badge">VS</div>
@@ -856,14 +895,14 @@
         let statusHtml = "";
         if (!herhangiMacVar) statusHtml = `<span class="status-badge status-locked">⚠️ Bu hafta için maç tanımlanmamış.</span>`;
         else if (herkesGirdiMi) statusHtml = `<span class="status-badge status-open" style="background:#dbeafe; color:#1e40af;">🎉 Tüm Aktif Oyuncular Tahminlerini Tamamladı!</span>`;
-        else if (tumMaclarBasladi) statusHtml = `<span class="status-badge status-locked">🔒 Tüm Maçlar Başladı! Tahmin Alımı Kapandı</span>`;
-        else if (onayliMi) statusHtml = `<span class="status-badge status-locked">🔒 Tahminleriniz Kaydedildi ve Kilitlendi</span>`;
-        else statusHtml = `<span class="status-badge status-open">🔓 Tahmin Alımı Açık (Başlamamış Maçlar İçin)</span>`;
+        else if (herhangiDuzenlenebilirVar) statusHtml = `<span class="status-badge status-open">🔓 Tahmin Alımı Açık (Başlamamış Maçlar İçin)</span>`;
+        else if (onayliMi && currentUser !== "Yonetici" && !guestMode) statusHtml = `<span class="status-badge status-locked">🔒 Tahminleriniz Kaydedildi ve Kilitlendi</span>`;
+        else statusHtml = `<span class="status-badge status-locked">🔒 Tüm Maçlar Başladı! Tahmin Alımı Kapandı</span>`;
 
         document.getElementById('p1Status').innerHTML = statusHtml;
         document.getElementById('p1MatchesContainer').innerHTML = containerHtml;
 
-        if (!herhangiMacVar || tumMaclarBasladi || onayliMi || currentUser === "Yonetici" || guestMode) {
+        if (!herhangiMacVar || !herhangiDuzenlenebilirVar || currentUser === "Yonetici" || guestMode) {
             document.getElementById('btnSubmitP1').classList.add('hidden');
         } else {
             document.getElementById('btnSubmitP1').classList.remove('hidden');
@@ -871,11 +910,15 @@
         startCountdown();
     }
 
+    // ========== GÜNCELLENDİ: Kural 5 ve 7'ye uygun görünürlük ==========
     function renderPage2() {
         const h = dbAyarlar.aktifHafta || "1. Hafta";
         document.getElementById('p2Title').innerText = `${h} Canlı Tahmin Tablosu`;
         const simdi = new Date().getTime();
-        const herkesGirdiMi = isHerkesTahminGirdiMi(h);
+        const herkesGirdiMi = isTumKullanicilarTamam(h);
+        const haftaKey = h.replace(/[^a-zA-Z0-9]/g, "");
+        const userSubmitted = (dbOnaylar[haftaKey] && dbOnaylar[haftaKey][currentUser]) ? true : false;
+        const isAdmin = currentUser === "Yonetici";
 
         let haftalikPuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
         let tbodyHtml = "";
@@ -912,13 +955,16 @@
                 });
             }
 
-            // ========== GÜNCELLENDİ: Yeni gizlilik kuralı ==========
-            // Giriş yapan herkes her şeyi görsün (gizlilik yok)
-            // Misafir ise sadece maç başladıysa VEYA herkes girdiyse görsün
+            // GÖRÜNÜRLÜK MANTIĞI (Kural 5 ve 7):
+            // - Admin: her şeyi görür
+            // - Tahmin gönderen kullanıcı: her şeyi görür (Kural 5)
+            // - Misafir veya tahmin göndermemiş kullanıcı: sadece başlamış maçları görebilir,
+            //   veya TÜM kullanıcılar tahmin gönderdiyse her şeyi görür (Kural 7)
+            const gosterilsinMi = isAdmin || userSubmitted || macBasladi || herkesGirdiMi;
+
             let playerCols = "";
             oyuncular.forEach(o => {
                 let hasPred = (dbTahminler[mId] && dbTahminler[mId][o] && dbTahminler[mId][o].ev !== "" && dbTahminler[mId][o].dep !== "");
-                const gosterilsinMi = guestMode ? (herkesGirdiMi || macBasladi) : true;
                 let cellContent = "";
 
                 if (gosterilsinMi) {
@@ -1025,9 +1071,11 @@
         document.getElementById('winnerRankingList').innerHTML = rankHtml;
     }
 
+    // ========== GÜNCELLENDİ: Kural 5 ve 7'ye uygun görünürlük ==========
     function renderPage3() {
         const secilenHafta = document.getElementById('p3HaftaFilter').value;
         const isAdmin = (currentUser === "Yonetici");
+        const simdi = new Date().getTime();
         let tbody = "";
         let oyuncuToplamPuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
         let toplamDuzenlenebilirInput = 0;
@@ -1039,15 +1087,23 @@
                 let gercekDep = (m.gDep !== undefined) ? m.gDep : "";
                 let gercekSkor = (gercekEv !== "") ? `${gercekEv}-${gercekDep}` : "-";
 
-                const simdi = new Date().getTime();
                 const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
                 const macBasladi = simdi >= mZamani;
-                const herkesGirdiMi = isHerkesTahminGirdiMi(m.hafta);
+                const herkesGirdiMi = isTumKullanicilarTamam(m.hafta);
+                const haftaKey = m.hafta.replace(/[^a-zA-Z0-9]/g, "");
+                const userSubmittedInWeek = (dbOnaylar[haftaKey] && dbOnaylar[haftaKey][currentUser]) ? true : false;
 
-                // ========== GÜNCELLENDİ ==========
-                // Giriş yapan herkes her şeyi görsün (arşiv sayfasına zaten sadece giriş yapanlar geliyor)
-                // Admin düzenlemesi: sadece maç başladıysa VEYA herkes girdiyse açık
-                const duzenlenebilirMi = isAdmin && (macBasladi || herkesGirdiMi);
+                // Admin düzenleme: sadece maç başladıysa VEYA aktif oyuncular tamamladıysa
+                const aktifTamam = isHerkesTahminGirdiMi(m.hafta);
+                const duzenlenebilirMi = isAdmin && (macBasladi || aktifTamam);
+
+                // GÖRÜNÜRLÜK (Kural 5 ve 7):
+                // - Admin: her şeyi görür
+                // - Maç başlamışsa: herkes görür (açıklanmış)
+                // - Tahmin gönderen kullanıcı: her şeyi görür (Kural 5)
+                // - Tüm kullanıcılar tamamladıysa: herkes görür (Kural 7)
+                // - Diğer durumlarda: sadece kendi tahminini görür
+                const gosterilsinMi = isAdmin || macBasladi || herkesGirdiMi || userSubmittedInWeek;
 
                 let playerCols = "";
                 oyuncular.forEach(o => {
@@ -1068,11 +1124,13 @@
                         return;
                     }
 
-                    if (hasPred) {
+                    if (hasPred && gosterilsinMi) {
                         let tStr = `${tEv}-${tDep}`;
                         let pStr = pVal !== null ? `+${pVal} P` : "-";
                         let pCls = (pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero";
                         playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span class="archive-tahmin-val">${tStr}</span><div class="archive-divider"></div><span class="${pCls}">${pStr}</span></div></td>`;
+                    } else if (hasPred && !gosterilsinMi) {
+                        playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#94a3b8; font-weight:700;">🔒 Gizli</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">-</span></div></td>`;
                     } else {
                         playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div></td>`;
                     }
