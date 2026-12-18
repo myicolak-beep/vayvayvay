@@ -99,9 +99,6 @@
         .ghost-line { width: 85%; height: 1px; background: #cbd5e1; margin: 3px 0; opacity: 0.5; border-top: 1px dashed #cbd5e1; }
         .live-match-teams { font-size: 11px; font-weight: 800; color: #1e293b; }
 
-        .text-win { color: #16a34a; font-weight: 900; }
-        .text-loss { color: #dc2626; font-weight: 900; }
-
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
         .modal-box { background: white; padding: 25px; border-radius: 10px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
         .modal-box p { font-weight: bold; font-size: 15px; color: #1e293b; margin-bottom: 20px; line-height: 1.4; }
@@ -146,11 +143,6 @@
         .p2-rank-badge.leader-badge { background: #fef08a; color: #854d0e; border: 1px solid #fde047; font-weight: bold; }
         .p2-rank-badge.leader-badge strong { color: #854d0e; }
 
-        .admin-edit-input { width: 32px; height: 26px; text-align: center; font-weight: bold; border: 1px solid #f59e0b; border-radius: 4px; font-size: 12px; background: #fffbeb; padding: 0; box-sizing: border-box; }
-        .admin-edit-input:focus { outline: 2px solid #f59e0b; background: #ffffff; }
-        .admin-archive-note { background: #fef3c7; border: 1px dashed #f59e0b; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 12px; color: #92400e; }
-
-        /* ========== MİSAFİR MODU STİLLERİ ========== */
         .guest-link { display:block; text-align:center; margin-top:12px; padding:10px; background:#f1f5f9; color:#1e40af; font-size:13px; border-radius:6px; border:1px dashed #93c5fd; font-weight:bold; text-decoration:none; transition: all 0.2s ease; }
         .guest-link:hover { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
         .guest-return-btn { background: #64748b !important; font-size: 13px !important; padding: 8px 14px !important; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
@@ -161,7 +153,6 @@
             .archive-table { font-size: 9px; }
             .archive-table th { padding: 4px 1px; font-size: 9px; }
             .live-match-teams { font-size: 10px; }
-            .admin-edit-input { width: 26px; height: 22px; font-size: 10px; }
         }
     </style>
 </head>
@@ -351,12 +342,6 @@
             </div>
             <div style="font-size:11px; color:#64748b;"><span style="display:inline-block; margin-right:8px;"><b>T:</b> Tahmin</span><span><b>P:</b> Kazanılan Puan</span></div>
         </div>
-        <div id="p3AdminNote" class="admin-archive-note hidden">
-            <b>⚙️ Admin Modu:</b> Maç başladıktan sonra veya herkes tahmin girdikten sonra aşağıdaki kutulardan tahminleri düzenleyebilirsiniz.
-        </div>
-        <div id="p3AdminHiddenNote" class="admin-archive-note hidden" style="background:#fee2e2; border-color:#ef4444; color:#991b1b;">
-            🔒 <b>Bu hafta için maçlar henüz başlamadı ve herkes tahminini tamamlamadı.</b> Bu yüzden tahminler düzenlenemez. Maç başlama saatleri geldiğinde veya tüm oyuncular tahminlerini tamamladığında düzenleme açılır.
-        </div>
         <div style="overflow-x:auto;">
             <table id="excelTable" class="archive-table">
                 <thead>
@@ -376,7 +361,6 @@
                 <tfoot id="p3TableFoot"></tfoot>
             </table>
         </div>
-        <button type="button" id="btnAdminSaveArchive" onclick="adminSaveArchivePredictions()" class="btn-submit hidden" style="background-color:#d97706; margin-top:15px;">💾 Tahminleri Kaydet</button>
     </div>
 
     <!-- PUANLAMA KURALLARI -->
@@ -488,20 +472,11 @@
 
     document.addEventListener("DOMContentLoaded", () => { initApp(); });
 
-    function openSidebar() {
-        document.getElementById('sidebarOverlay').classList.add('active');
-        document.getElementById('sidebarMenu').classList.add('active');
-    }
-    function closeSidebar() {
-        document.getElementById('sidebarOverlay').classList.remove('active');
-        document.getElementById('sidebarMenu').classList.remove('active');
-    }
+    function openSidebar() { document.getElementById('sidebarOverlay').classList.add('active'); document.getElementById('sidebarMenu').classList.add('active'); }
+    function closeSidebar() { document.getElementById('sidebarOverlay').classList.remove('active'); document.getElementById('sidebarMenu').classList.remove('active'); }
     function selectPageFromMenu(pageNum) { switchPage(pageNum); closeSidebar(); }
 
-    function changeTheme(themeClass) {
-        document.body.className = themeClass;
-        document.getElementById('themeSelect').value = themeClass;
-    }
+    function changeTheme(themeClass) { document.body.className = themeClass; document.getElementById('themeSelect').value = themeClass; }
     function applyUserDefaultTheme(user) {
         if (user === "Özkan") changeTheme("theme-fb");
         else if (user === "Yonetici") changeTheme("theme-classic");
@@ -549,6 +524,9 @@
             document.getElementById('adminPanel').classList.remove('hidden');
             document.getElementById('btnMenu4').classList.remove('hidden');
         }
+        renderPage1();
+        renderPage2();
+        renderPage3();
     }
 
     function showGuestLiveScores() {
@@ -609,33 +587,113 @@
         });
     }
 
-    function userTahminGirdiMi(user, haftaIsmi) {
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
+    function normalizeHafta(h) {
+        return String(h || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function getHaftaKey(haftaIsmi) {
+        return String(haftaIsmi || "").replace(/[^a-zA-Z0-9]/g, "");
+    }
+
+    function hasValidPrediction(pred) {
+        if (!pred) return false;
+        const ev = pred.ev;
+        const dep = pred.dep;
+        return ev !== "" && dep !== "" && ev !== undefined && dep !== undefined && ev !== null && dep !== null;
+    }
+
+    function hasAnyPredictionValue(pred) {
+        if (!pred) return false;
+        const ev = pred.ev;
+        const dep = pred.dep;
+        return (ev !== "" && ev !== undefined && ev !== null) || (dep !== "" && dep !== undefined && dep !== null);
+    }
+
+    function getPlayerNode(matchPreds, user) {
+        if (!matchPreds || !user) return null;
+        if (matchPreds[user]) return matchPreds[user];
+        const target = user.toLowerCase();
+        const key = Object.keys(matchPreds).find(k => k.toLowerCase() === target);
+        return key ? matchPreds[key] : null;
+    }
+
+    function isApprovedInWeek(user, haftaIsmi) {
+        if (!user) return false;
+        const targetUser = user.toLowerCase();
+        const targetHafta = normalizeHafta(haftaIsmi);
+        return Object.keys(dbOnaylar || {}).some(k => {
+            if (normalizeHafta(k) !== targetHafta) return false;
+            const node = dbOnaylar[k] || {};
+            return Object.keys(node).some(u => u.toLowerCase() === targetUser && Boolean(node[u]));
+        });
+    }
+
+    function hasUserSubmittedAnyInWeek(user, haftaIsmi) {
+        if (!user || user === "Yonetici" || user === "Misafir") return false;
+        if (isApprovedInWeek(user, haftaIsmi)) return true;
+        const targetHafta = normalizeHafta(haftaIsmi);
+        const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta);
+        return haftaMaclari.some(mId => hasAnyPredictionValue(getPlayerNode(dbTahminler[mId], user)));
+    }
+
+    function isHerkesTahminGirdiMi(haftaIsmi) {
+        const targetHafta = normalizeHafta(haftaIsmi);
+        const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta);
         if (haftaMaclari.length === 0) return false;
-        for (let mId of haftaMaclari) {
-            let userPred = dbTahminler[mId] && dbTahminler[mId][user];
-            if (!userPred || userPred.ev === "" || userPred.dep === "" || userPred.ev === undefined || userPred.dep === undefined) return false;
+        const aktifOyuncular = oyuncular.filter(o => hasUserSubmittedAnyInWeek(o, haftaIsmi));
+        if (aktifOyuncular.length === 0) return false;
+        return haftaMaclari.every(mId =>
+            aktifOyuncular.every(o => hasValidPrediction(getPlayerNode(dbTahminler[mId], o)))
+        );
+    }
+
+    function isTumKullanicilarTamam(haftaIsmi) {
+        const targetHafta = normalizeHafta(haftaIsmi);
+        const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta);
+        if (haftaMaclari.length === 0) return false;
+        return oyuncular.every(o =>
+            haftaMaclari.every(mId => hasValidPrediction(getPlayerNode(dbTahminler[mId], o)))
+        );
+    }
+
+    function isAnyMatchStartedInWeek(haftaIsmi, nowMs) {
+        const targetHafta = normalizeHafta(haftaIsmi);
+        const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta);
+        return haftaMaclari.some(mId => {
+            const t = dbMaclar[mId].tarih ? new Date(dbMaclar[mId].tarih).getTime() : Infinity;
+            return nowMs >= t;
+        });
+    }
+
+    function canSeeOthersPredictionsInWeek(haftaIsmi, nowMs = Date.now()) {
+        if (currentUser === "Yonetici") return true;
+        if (guestMode) {
+            return isAnyMatchStartedInWeek(haftaIsmi, nowMs) || isTumKullanicilarTamam(haftaIsmi);
         }
-        return true;
+        const iSubmitted = hasUserSubmittedAnyInWeek(currentUser, haftaIsmi);
+        if (!iSubmitted) return false;
+        const otherSubmittedCount = oyuncular.filter(
+            o => o.toLowerCase() !== currentUser.toLowerCase() && hasUserSubmittedAnyInWeek(o, haftaIsmi)
+        ).length;
+        return otherSubmittedCount > 0 || isAnyMatchStartedInWeek(haftaIsmi, nowMs) || isTumKullanicilarTamam(haftaIsmi);
     }
 
     function renderLoginTables() {
         const h = dbAyarlar.aktifHafta || "1. Hafta";
+        const targetHafta = normalizeHafta(h);
         const txtElem = document.getElementById('loginAktifHaftaText');
         if (txtElem) txtElem.innerText = `(${h})`;
 
         let haftalikLivePuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
         Object.keys(dbMaclar).forEach(mId => {
             const m = dbMaclar[mId];
-            if (m.hafta === h && m.gEv !== undefined && m.gEv !== "") {
+            if (normalizeHafta(m.hafta) === targetHafta && m.gEv !== undefined && m.gEv !== "") {
                 const gercekEv = parseInt(m.gEv);
                 const gercekDep = parseInt(m.gDep);
                 oyuncular.forEach(o => {
-                    if (dbTahminler[mId] && dbTahminler[mId][o]) {
-                        let t = dbTahminler[mId][o];
-                        if (t.ev !== "" && t.dep !== "") {
-                            haftalikLivePuanlar[o] += puanHesapla(m.ev, m.dep, gercekEv, gercekDep, parseInt(t.ev), parseInt(t.dep));
-                        }
+                    const t = getPlayerNode(dbTahminler[mId], o);
+                    if (hasValidPrediction(t)) {
+                        haftalikLivePuanlar[o] += puanHesapla(m.ev, m.dep, gercekEv, gercekDep, parseInt(t.ev), parseInt(t.dep));
                     }
                 });
             }
@@ -645,7 +703,7 @@
         let liveTbody = "";
         sortedLive.forEach((p, idx) => {
             let medal = idx === 0 ? "🥇 " : (idx === 1 ? "🥈 " : (idx === 2 ? "🥉 " : ""));
-            let tik = userTahminGirdiMi(p.name, h) ? '<span class="tick-badge" title="Tahminini Girdi ✅">✅</span>' : '';
+            let tik = hasUserSubmittedAnyInWeek(p.name, h) ? '<span class="tick-badge" title="Tahminini Girdi ✅">✅</span>' : '';
             liveTbody += `<tr><td><b>${idx + 1}</b></td><td>${medal}${p.name}${tik}</td><td style="color:#dc2626; font-weight:800;">${p.puan} P</td></tr>`;
         });
         const liveElem = document.getElementById('loginLiveTableBody');
@@ -690,60 +748,18 @@
         document.getElementById(`page${pageNum}`).classList.remove('hidden');
     }
 
-    // ========== Aktif oyuncu bazlı "herkes girdi mi" kontrolü ==========
-    function isHerkesTahminGirdiMi(haftaIsmi) {
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
-        if (haftaMaclari.length === 0) return false;
-
-        let aktifOyuncular = [];
-        for (let o of oyuncular) {
-            let buHaftaGirdi = false;
-            for (let mId of haftaMaclari) {
-                let userPred = dbTahminler[mId] && dbTahminler[mId][o];
-                if (userPred && userPred.ev !== "" && userPred.ev !== undefined && userPred.dep !== "" && userPred.dep !== undefined) {
-                    buHaftaGirdi = true;
-                    break;
-                }
-            }
-            if (buHaftaGirdi) aktifOyuncular.push(o);
-        }
-
-        if (aktifOyuncular.length === 0) return false;
-
-        for (let mId of haftaMaclari) {
-            for (let o of aktifOyuncular) {
-                let userPred = dbTahminler[mId] && dbTahminler[mId][o];
-                if (!userPred || userPred.ev === "" || userPred.dep === "" || userPred.ev === undefined || userPred.dep === undefined) return false;
-            }
-        }
-        return true;
-    }
-
-    // ========== "Tüm kullanıcılar" (strict, 5 oyuncu) tamamladı mı? (Misafir görünürlüğü için) ==========
-    function isTumKullanicilarTamam(haftaIsmi) {
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === haftaIsmi);
-        if (haftaMaclari.length === 0) return false;
-
-        for (let o of oyuncular) {
-            for (let mId of haftaMaclari) {
-                let userPred = dbTahminler[mId] && dbTahminler[mId][o];
-                if (!userPred || userPred.ev === "" || userPred.dep === "" || userPred.ev === undefined || userPred.dep === undefined) return false;
-            }
-        }
-        return true;
-    }
-
     function startCountdown() {
         if (timerInterval) clearInterval(timerInterval);
         timerInterval = setInterval(() => {
             const timerElem = document.getElementById('p1Timer');
             if (!timerElem) return;
             const h = dbAyarlar.aktifHafta;
+            const targetHafta = normalizeHafta(h);
             const simdi = new Date().getTime();
             let kilitTargetTime = Infinity;
             Object.keys(dbMaclar).forEach(mId => {
                 const m = dbMaclar[mId];
-                if (m.hafta === h && m.tarih) {
+                if (normalizeHafta(m.hafta) === targetHafta && m.tarih) {
                     const mTime = new Date(m.tarih).getTime();
                     if (mTime > simdi && mTime < kilitTargetTime) kilitTargetTime = mTime;
                 }
@@ -802,14 +818,14 @@
         }
         Object.keys(dbMaclar).forEach(mId => {
             const m = dbMaclar[mId];
+            const hKey = `${parseInt(m.hafta, 10)}. Hafta`;
+            if (!haftalikMatrix[hKey]) return;
             if (m.gEv !== "" && m.gEv !== undefined) {
-                haftalikMatrix[m.hafta].oynandi = true;
+                haftalikMatrix[hKey].oynandi = true;
                 oyuncular.forEach(o => {
-                    if (dbTahminler[mId] && dbTahminler[mId][o]) {
-                        let t = dbTahminler[mId][o];
-                        if (t.ev !== "" && t.dep !== "") {
-                            haftalikMatrix[m.hafta][o] += puanHesapla(m.ev, m.dep, parseInt(m.gEv), parseInt(m.gDep), parseInt(t.ev), parseInt(t.dep));
-                        }
+                    const t = getPlayerNode(dbTahminler[mId], o);
+                    if (hasValidPrediction(t)) {
+                        haftalikMatrix[hKey][o] += puanHesapla(m.ev, m.dep, parseInt(m.gEv), parseInt(m.gDep), parseInt(t.ev), parseInt(t.dep));
                     }
                 });
             }
@@ -827,20 +843,19 @@
         input.value = newVal;
     }
 
-    // ========== GÜNCELLENDİ: Kural 4, 6'ya uygun per-maç kilit mantığı ==========
     function renderPage1() {
         const h = dbAyarlar.aktifHafta || "1. Hafta";
+        const targetHafta = normalizeHafta(h);
         document.getElementById('p1Title').innerText = `${h} Tahmin Paneli`;
         const simdi = new Date().getTime();
-        const haftaKey = h.replace(/[^a-zA-Z0-9]/g, "");
-        const onayliMi = (dbOnaylar[haftaKey] && dbOnaylar[haftaKey][currentUser]) ? true : false;
+        const onayliMi = isApprovedInWeek(currentUser, h);
         const herkesGirdiMi = isHerkesTahminGirdiMi(h);
 
         let containerHtml = "";
         let herhangiMacVar = false;
         let herhangiDuzenlenebilirVar = false;
 
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === h)
+        let haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
             .sort((a, b) => {
                 let tA = dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0;
                 let tB = dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0;
@@ -853,17 +868,12 @@
             const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
             const macBasladi = simdi >= mZamani;
 
-            let userEv = (dbTahminler[mId] && dbTahminler[mId][currentUser]) ? dbTahminler[mId][currentUser].ev : "";
-            let userDep = (dbTahminler[mId] && dbTahminler[mId][currentUser]) ? dbTahminler[mId][currentUser].dep : "";
-            const hasUserPred = userEv !== "" && userDep !== "" && userEv !== undefined && userDep !== undefined;
+            const userPred = getPlayerNode(dbTahminler[mId], currentUser);
+            const userEv = userPred && userPred.ev !== undefined ? userPred.ev : "";
+            const userDep = userPred && userPred.dep !== undefined ? userPred.dep : "";
+            const hasUserPred = hasValidPrediction(userPred);
 
-            // PER-MAÇ KİLİT:
-            // - Maç başladıysa → kilitli (Kural 2)
-            // - Onaylıysa VE bu maça kullanıcı tahmin girdiyse → kilitli (Kural 4)
-            // - Onaylıysa AMA bu maça kullanıcı tahmin girmediyse (yeni eklenen maç) → AÇIK (Kural 6)
-            // - Admin/Misafir → her zaman kilitli
-            const matchDisabled = (macBasladi || (onayliMi && hasUserPred) || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
-
+            const matchDisabled = (macBasladi || onayliMi || hasUserPred || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
             if (matchDisabled === "") herhangiDuzenlenebilirVar = true;
 
             let dateFormatted = m.tarih ? new Date(m.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : "Tarih Belirlenmedi";
@@ -896,7 +906,7 @@
         if (!herhangiMacVar) statusHtml = `<span class="status-badge status-locked">⚠️ Bu hafta için maç tanımlanmamış.</span>`;
         else if (herkesGirdiMi) statusHtml = `<span class="status-badge status-open" style="background:#dbeafe; color:#1e40af;">🎉 Tüm Aktif Oyuncular Tahminlerini Tamamladı!</span>`;
         else if (herhangiDuzenlenebilirVar) statusHtml = `<span class="status-badge status-open">🔓 Tahmin Alımı Açık (Başlamamış Maçlar İçin)</span>`;
-        else if (onayliMi && currentUser !== "Yonetici" && !guestMode) statusHtml = `<span class="status-badge status-locked">🔒 Tahminleriniz Kaydedildi ve Kilitlendi</span>`;
+        else if ((onayliMi || hasUserSubmittedAnyInWeek(currentUser, h)) && currentUser !== "Yonetici" && !guestMode) statusHtml = `<span class="status-badge status-locked">🔒 Tahminleriniz Kaydedildi ve Değiştirilemez</span>`;
         else statusHtml = `<span class="status-badge status-locked">🔒 Tüm Maçlar Başladı! Tahmin Alımı Kapandı</span>`;
 
         document.getElementById('p1Status').innerHTML = statusHtml;
@@ -910,20 +920,19 @@
         startCountdown();
     }
 
-    // ========== GÜNCELLENDİ: Kural 5 ve 7'ye uygun görünürlük ==========
     function renderPage2() {
         const h = dbAyarlar.aktifHafta || "1. Hafta";
+        const targetHafta = normalizeHafta(h);
         document.getElementById('p2Title').innerText = `${h} Canlı Tahmin Tablosu`;
         const simdi = new Date().getTime();
-        const herkesGirdiMi = isTumKullanicilarTamam(h);
-        const haftaKey = h.replace(/[^a-zA-Z0-9]/g, "");
-        const userSubmitted = (dbOnaylar[haftaKey] && dbOnaylar[haftaKey][currentUser]) ? true : false;
         const isAdmin = currentUser === "Yonetici";
+        const herkesTamam = isTumKullanicilarTamam(h);
+        const canSeePeers = canSeeOthersPredictionsInWeek(h, simdi);
 
         let haftalikPuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
         let tbodyHtml = "";
 
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === h)
+        let haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
             .sort((a, b) => {
                 let tA = dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0;
                 let tB = dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0;
@@ -944,32 +953,34 @@
 
             if (gercekEv !== "") {
                 oyuncular.forEach(o => {
-                    if (dbTahminler[mId] && dbTahminler[mId][o]) {
-                        let t = dbTahminler[mId][o];
-                        if (t.ev !== "" && t.dep !== "") {
-                            let p = puanHesapla(m.ev, m.dep, parseInt(gercekEv), parseInt(gercekDep), parseInt(t.ev), parseInt(t.dep));
-                            matchPlayerPoints[o] = p;
-                            if (p > maxPointsInMatch) maxPointsInMatch = p;
-                        }
+                    const t = getPlayerNode(dbTahminler[mId], o);
+                    if (hasValidPrediction(t)) {
+                        let p = puanHesapla(m.ev, m.dep, parseInt(gercekEv), parseInt(gercekDep), parseInt(t.ev), parseInt(t.dep));
+                        matchPlayerPoints[o] = p;
+                        if (p > maxPointsInMatch) maxPointsInMatch = p;
                     }
                 });
             }
 
-            // GÖRÜNÜRLÜK MANTIĞI (Kural 5 ve 7):
-            // - Admin: her şeyi görür
-            // - Tahmin gönderen kullanıcı: her şeyi görür (Kural 5)
-            // - Misafir veya tahmin göndermemiş kullanıcı: sadece başlamış maçları görebilir,
-            //   veya TÜM kullanıcılar tahmin gönderdiyse her şeyi görür (Kural 7)
-            const gosterilsinMi = isAdmin || userSubmitted || macBasladi || herkesGirdiMi;
-
             let playerCols = "";
             oyuncular.forEach(o => {
-                let hasPred = (dbTahminler[mId] && dbTahminler[mId][o] && dbTahminler[mId][o].ev !== "" && dbTahminler[mId][o].dep !== "");
-                let cellContent = "";
+                const t = getPlayerNode(dbTahminler[mId], o);
+                const hasPred = hasValidPrediction(t);
 
+                let gosterilsinMi = false;
+                if (isAdmin) {
+                    gosterilsinMi = true;
+                } else if (guestMode) {
+                    gosterilsinMi = macBasladi || herkesTamam;
+                } else if (o.toLowerCase() === currentUser.toLowerCase()) {
+                    gosterilsinMi = true;
+                } else {
+                    gosterilsinMi = canSeePeers;
+                }
+
+                let cellContent = "";
                 if (gosterilsinMi) {
                     if (hasPred) {
-                        let t = dbTahminler[mId][o];
                         let tStr = `${t.ev} - ${t.dep}`;
                         let pVal = null;
                         if (gercekEv !== "") {
@@ -984,8 +995,9 @@
                         cellContent = `<div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div>`;
                     }
                 } else {
-                    let text = hasPred ? "🟢 Girildi" : "🔴 Girilmedi";
-                    let color = hasPred ? "#16a34a" : "#ef4444";
+                    let text = hasAnyPredictionValue(t) ? "🟢 Girildi" : "🔒 Gizli";
+                    let color = hasAnyPredictionValue(t) ? "#16a34a" : "#94a3b8";
+                    if (guestMode) { text = "🔒 Gizli"; color = "#94a3b8"; }
                     cellContent = `<div class="archive-pred-cell"><span style="font-size:9px; font-weight:700; color:${color};">${text}</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">Gizli</span></div>`;
                 }
                 playerCols += `<td>${cellContent}</td>`;
@@ -1071,57 +1083,48 @@
         document.getElementById('winnerRankingList').innerHTML = rankHtml;
     }
 
-    // ========== GÜNCELLENDİ: Kural 5 ve 7'ye uygun görünürlük ==========
     function renderPage3() {
         const secilenHafta = document.getElementById('p3HaftaFilter').value;
+        const targetHafta = normalizeHafta(secilenHafta);
         const isAdmin = (currentUser === "Yonetici");
         const simdi = new Date().getTime();
         let tbody = "";
         let oyuncuToplamPuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
-        let toplamDuzenlenebilirInput = 0;
 
         Object.keys(dbMaclar).forEach(mId => {
             const m = dbMaclar[mId];
-            if (secilenHafta === "TUMU" || m.hafta === secilenHafta) {
+            if (secilenHafta === "TUMU" || normalizeHafta(m.hafta) === targetHafta) {
                 let gercekEv = (m.gEv !== undefined) ? m.gEv : "";
                 let gercekDep = (m.gDep !== undefined) ? m.gDep : "";
                 let gercekSkor = (gercekEv !== "") ? `${gercekEv}-${gercekDep}` : "-";
 
                 const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
                 const macBasladi = simdi >= mZamani;
-                const herkesGirdiMi = isTumKullanicilarTamam(m.hafta);
-                const haftaKey = m.hafta.replace(/[^a-zA-Z0-9]/g, "");
-                const userSubmittedInWeek = (dbOnaylar[haftaKey] && dbOnaylar[haftaKey][currentUser]) ? true : false;
-
-                // Admin düzenleme: sadece maç başladıysa VEYA aktif oyuncular tamamladıysa
-                const aktifTamam = isHerkesTahminGirdiMi(m.hafta);
-                const duzenlenebilirMi = isAdmin && (macBasladi || aktifTamam);
-
-                // GÖRÜNÜRLÜK (Kural 5 ve 7):
-                // - Admin: her şeyi görür
-                // - Maç başlamışsa: herkes görür (açıklanmış)
-                // - Tahmin gönderen kullanıcı: her şeyi görür (Kural 5)
-                // - Tüm kullanıcılar tamamladıysa: herkes görür (Kural 7)
-                // - Diğer durumlarda: sadece kendi tahminini görür
-                const gosterilsinMi = isAdmin || macBasladi || herkesGirdiMi || userSubmittedInWeek;
+                const herkesTamam = isTumKullanicilarTamam(m.hafta);
+                const canSeePeers = canSeeOthersPredictionsInWeek(m.hafta, simdi);
 
                 let playerCols = "";
                 oyuncular.forEach(o => {
-                    let hasPred = (dbTahminler[mId] && dbTahminler[mId][o] && dbTahminler[mId][o].ev !== "" && dbTahminler[mId][o].ev !== undefined);
-                    let tEv = hasPred ? dbTahminler[mId][o].ev : "";
-                    let tDep = hasPred ? dbTahminler[mId][o].dep : "";
+                    const pred = getPlayerNode(dbTahminler[mId], o);
+                    const hasPred = hasValidPrediction(pred);
+                    const tEv = pred && pred.ev !== undefined ? pred.ev : "";
+                    const tDep = pred && pred.dep !== undefined ? pred.dep : "";
+
                     let pVal = null;
-                    if (gercekEv !== "" && hasPred && tEv !== "" && tDep !== "") {
+                    if (gercekEv !== "" && hasPred) {
                         pVal = puanHesapla(m.ev, m.dep, parseInt(gercekEv), parseInt(gercekDep), parseInt(tEv), parseInt(tDep));
                         oyuncuToplamPuanlar[o] += pVal;
                     }
 
-                    if (duzenlenebilirMi) {
-                        toplamDuzenlenebilirInput++;
-                        let pStr = pVal !== null ? `+${pVal} P` : "-";
-                        let pCls = (pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero";
-                        playerCols += `<td style="padding:3px 2px;"><div class="archive-pred-cell"><div style="display:flex; gap:2px; align-items:center; justify-content:center;"><input type="number" min="0" class="admin-edit-input" data-mid="${mId}" data-player="${o}" data-type="ev" value="${tEv}"><span style="color:#64748b; font-size:11px;">-</span><input type="number" min="0" class="admin-edit-input" data-mid="${mId}" data-player="${o}" data-type="dep" value="${tDep}"></div><div class="archive-divider"></div><span class="${pCls}">${pStr}</span></div></td>`;
-                        return;
+                    let gosterilsinMi = false;
+                    if (isAdmin) {
+                        gosterilsinMi = true;
+                    } else if (guestMode) {
+                        gosterilsinMi = macBasladi || herkesTamam;
+                    } else if (o.toLowerCase() === currentUser.toLowerCase()) {
+                        gosterilsinMi = true;
+                    } else {
+                        gosterilsinMi = canSeePeers;
                     }
 
                     if (hasPred && gosterilsinMi) {
@@ -1129,38 +1132,18 @@
                         let pStr = pVal !== null ? `+${pVal} P` : "-";
                         let pCls = (pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero";
                         playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span class="archive-tahmin-val">${tStr}</span><div class="archive-divider"></div><span class="${pCls}">${pStr}</span></div></td>`;
-                    } else if (hasPred && !gosterilsinMi) {
+                    } else if (!gosterilsinMi) {
                         playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#94a3b8; font-weight:700;">🔒 Gizli</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">-</span></div></td>`;
                     } else {
                         playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div></td>`;
                     }
                 });
 
-                tbody += `<tr><td><b>${m.hafta.replace('. Hafta', '')}</b></td><td style="font-weight:600; text-align:left; padding-left:4px;">${m.ev}</td><td style="font-weight:600; text-align:left; padding-left:4px;">${m.dep}</td><td style="background:#0f172a; color:#38bdf8; font-weight:800; font-size:11px;">${gercekSkor}</td>${playerCols}</tr>`;
+                tbody += `<tr><td><b>${String(m.hafta).replace('. Hafta', '')}</b></td><td style="font-weight:600; text-align:left; padding-left:4px;">${m.ev}</td><td style="font-weight:600; text-align:left; padding-left:4px;">${m.dep}</td><td style="background:#0f172a; color:#38bdf8; font-weight:800; font-size:11px;">${gercekSkor}</td>${playerCols}</tr>`;
             }
         });
 
         document.getElementById('p3TableBody').innerHTML = tbody;
-
-        const adminNote = document.getElementById('p3AdminNote');
-        const adminHiddenNote = document.getElementById('p3AdminHiddenNote');
-        const adminSaveBtn = document.getElementById('btnAdminSaveArchive');
-
-        if (isAdmin) {
-            if (toplamDuzenlenebilirInput > 0) {
-                if (adminNote) adminNote.classList.remove('hidden');
-                if (adminHiddenNote) adminHiddenNote.classList.add('hidden');
-                if (adminSaveBtn) adminSaveBtn.classList.remove('hidden');
-            } else {
-                if (adminNote) adminNote.classList.add('hidden');
-                if (adminHiddenNote) adminHiddenNote.classList.remove('hidden');
-                if (adminSaveBtn) adminSaveBtn.classList.add('hidden');
-            }
-        } else {
-            if (adminNote) adminNote.classList.add('hidden');
-            if (adminHiddenNote) adminHiddenNote.classList.add('hidden');
-            if (adminSaveBtn) adminSaveBtn.classList.add('hidden');
-        }
 
         let footerPlayerCols = "";
         oyuncular.forEach(o => {
@@ -1171,59 +1154,12 @@
         document.getElementById('p3TableFoot').innerHTML = tfootHtml;
     }
 
-    function adminSaveArchivePredictions() {
-        if (currentUser !== "Yonetici") { alert("Bu işlem için yetkiniz yok!"); return; }
-        const inputs = document.querySelectorAll('.admin-edit-input');
-        if (inputs.length === 0) { alert("Kaydedilecek düzenlenebilir tahmin bulunamadı."); return; }
-
-        let groupedData = {};
-        inputs.forEach(inp => {
-            const mId = inp.dataset.mid, player = inp.dataset.player, type = inp.dataset.type, val = inp.value.trim();
-            if (!groupedData[mId]) groupedData[mId] = {};
-            if (!groupedData[mId][player]) groupedData[mId][player] = {};
-            groupedData[mId][player][type] = val;
-        });
-
-        let eksikOlanlar = [];
-        Object.keys(groupedData).forEach(mId => {
-            Object.keys(groupedData[mId]).forEach(player => {
-                const ev = groupedData[mId][player].ev, dep = groupedData[mId][player].dep;
-                if ((ev === "" && dep !== "") || (ev !== "" && dep === "")) {
-                    const mac = dbMaclar[mId];
-                    const macStr = mac ? `${mac.ev} - ${mac.dep}` : mId;
-                    eksikOlanlar.push(`${player} → ${macStr}`);
-                }
-            });
-        });
-
-        if (eksikOlanlar.length > 0) { alert("⚠️ Aşağıdaki tahminlerde sadece tek taraf doldurulmuş:\n\n• " + eksikOlanlar.join("\n• ")); return; }
-        if (!confirm("Değiştirilen tahminleri kaydetmek istediğinize emin misiniz?\n\nBoş bırakılan tahminler silinecek.")) return;
-
-        let updates = {};
-        Object.keys(groupedData).forEach(mId => {
-            Object.keys(groupedData[mId]).forEach(player => {
-                const ev = groupedData[mId][player].ev, dep = groupedData[mId][player].dep;
-                if (ev === "" && dep === "") updates[`tahminler/${mId}/${player}`] = null;
-                else { updates[`tahminler/${mId}/${player}/ev`] = ev; updates[`tahminler/${mId}/${player}/dep`] = dep; }
-            });
-        });
-
-        const btn = document.getElementById('btnAdminSaveArchive');
-        if (btn) { btn.disabled = true; btn.innerText = "⏳ Kaydediliyor..."; }
-        db.ref().update(updates).then(() => {
-            alert("✅ Tahminler başarıyla güncellendi!");
-            if (btn) { btn.disabled = false; btn.innerText = "💾 Tahminleri Kaydet"; }
-        }).catch(err => {
-            alert("Hata: " + err.message);
-            if (btn) { btn.disabled = false; btn.innerText = "💾 Tahminleri Kaydet"; }
-        });
-    }
-
     function renderPage4() {
         const p4Select = document.getElementById('p4HaftaFilter');
         p4Select.dataset.userChanged = "true";
         const h = p4Select.value;
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => dbMaclar[mId].hafta === h)
+        const targetHafta = normalizeHafta(h);
+        let haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
             .sort((a, b) => {
                 let tA = dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0;
                 let tB = dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0;
@@ -1249,17 +1185,19 @@
     function onayKutusunuAc() {
         if (!currentUser || currentUser === "Yonetici" || guestMode) { alert("Yönetici/Misafir hesabı tahmin gönderemez!"); return; }
         const h = dbAyarlar.aktifHafta || "1. Hafta";
+        const targetHafta = normalizeHafta(h);
         const simdi = new Date().getTime();
         let eksikMaclar = [];
 
         Object.keys(dbMaclar).forEach(mId => {
             const m = dbMaclar[mId];
-            if (m.hafta === h) {
+            if (normalizeHafta(m.hafta) === targetHafta) {
                 const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
                 if (simdi >= mZamani) return;
                 const evInput = document.getElementById(`input_ev_${mId}`);
                 const depInput = document.getElementById(`input_dep_${mId}`);
-                const evVal = evInput ? evInput.value.trim() : "";
+                if (!evInput || evInput.disabled) return;
+                const evVal = evInput.value.trim();
                 const depVal = depInput ? depInput.value.trim() : "";
                 if (evVal === "" || depVal === "") eksikMaclar.push(`${m.ev} - ${m.dep}`);
             }
@@ -1274,10 +1212,10 @@
     function submitTahminler() {
         onayKutusunuKapat();
         if (guestMode) { alert("Misafir modunda tahmin gönderilemez!"); return; }
-        const inputs = document.querySelectorAll('.p1-input');
+        const inputs = document.querySelectorAll('.p1-input:not(:disabled)');
         let updates = {};
         const h = dbAyarlar.aktifHafta;
-        const haftaKey = h.replace(/[^a-zA-Z0-9]/g, "");
+        const haftaKey = getHaftaKey(h);
         inputs.forEach(inp => {
             const mId = inp.dataset.mid, type = inp.dataset.type, val = inp.value.trim();
             if (val !== "") updates[`tahminler/${mId}/${currentUser}/${type}`] = val;
