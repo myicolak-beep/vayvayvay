@@ -149,6 +149,32 @@
         .guest-return-btn:hover { background: #475569 !important; }
         .tick-badge { color: #16a34a; font-size: 13px; margin-left: 4px; }
 
+        /* Başarı Kartları */
+        .badge-summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
+        .badge-summary-card { background: #f8fafc; border: 1px solid var(--card-border); border-top: 4px solid var(--primary-color); border-radius: 10px; padding: 12px; text-align: center; }
+        .badge-summary-name { font-size: 13px; font-weight: 800; color: #1e293b; }
+        .badge-summary-count { font-size: 22px; font-weight: 900; color: var(--primary-color); margin-top: 4px; }
+        .badge-summary-sub { font-size: 11px; color: #64748b; }
+
+        .badge-cards-stack { display: flex; flex-direction: column; gap: 12px; }
+        .badge-board-card { background: #ffffff; border: 1px solid #cbd5e1; border-left: 6px solid var(--primary-color); border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+        .badge-board-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .badge-board-title { font-size: 15px; font-weight: 900; color: #0f172a; }
+        .badge-board-desc { font-size: 12px; color: #64748b; }
+        .badge-holders-pill { background: #fef08a; color: #854d0e; border: 1px solid #fde047; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+        .badge-rank-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+        .badge-rank-row { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 7px 10px; font-size: 12px; font-weight: 700; }
+        .badge-rank-row.is-holder { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+
+        .bonus-section-title { margin-top: 28px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--card-border); text-align: left; font-size: 17px; }
+        .bonus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+        .bonus-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; }
+        .bonus-card-title { font-size: 14px; font-weight: 900; color: #0f172a; margin-bottom: 4px; }
+        .bonus-card-desc { font-size: 11px; color: #64748b; margin-bottom: 10px; }
+        .bonus-top-pair { background: var(--header-bg); color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .bonus-pair-list { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #334155; }
+        .bonus-pair-row { display: flex; justify-content: space-between; padding: 3px 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 5px; }
+
         @media (max-width: 600px) {
             .archive-table { font-size: 9px; }
             .archive-table th { padding: 4px 1px; font-size: 9px; }
@@ -219,6 +245,7 @@
         <button class="menu-item-btn active" id="btnMenu1" onclick="selectPageFromMenu(1)">Tahmin Girişi</button>
         <button class="menu-item-btn" id="btnMenu2" onclick="selectPageFromMenu(2)">Canlı Skorlar</button>
         <button class="menu-item-btn" id="btnMenu5" onclick="selectPageFromMenu(5)">📊 Haftalık Özet</button>
+        <button class="menu-item-btn" id="btnMenu7" onclick="selectPageFromMenu(7)">🏅 Başarı Kartları</button>
         <button class="menu-item-btn" id="btnMenu3" onclick="selectPageFromMenu(3)">Sezon Arşivi</button>
         <button class="menu-item-btn" id="btnMenu6" onclick="selectPageFromMenu(6)">📜 Puan Kuralları</button>
         <button class="menu-item-btn menu-item-admin hidden" id="btnMenu4" onclick="selectPageFromMenu(4)">⚙️ Admin Paneli</button>
@@ -331,6 +358,18 @@
             <p style="text-align:center; font-size:12px; color:gray; margin-bottom:20px;">En yüksek puan alarak haftayı 1. bitiren oyunculara <b>+1 Birincilik Rozeti</b> eklenir.</p>
             <div id="winnerRankingList" class="ranking-list"></div>
         </div>
+    </div>
+
+    <!-- BAŞARI KARTLARI -->
+    <div id="page7" class="page-content hidden">
+        <h3 style="margin-bottom:4px;">🏅 Başarı Kartları</h3>
+        <p style="text-align:center; font-size:12px; color:#64748b; margin-bottom:16px;">
+            17 tekil kart (ya hep ya hiç; eşitlikte ortak sayım) ve en altta ikili sinerji bonusları.
+        </p>
+        <div id="badgeSummaryStrip" class="badge-summary-strip"></div>
+        <div id="badgeCardsStack" class="badge-cards-stack"></div>
+        <h4 class="bonus-section-title">🤝 İkili Bonuslar &amp; Sinerji</h4>
+        <div id="bonusCardsGrid" class="bonus-grid"></div>
     </div>
 
     <!-- TÜM HAFTALAR (SEZON ARŞİVİ) -->
@@ -453,6 +492,26 @@
         "Umut": "#e67e22", "ibrahim": "#c0392b", "Özkan": "#1a252f", "Onur": "#d4ac0d", "Serkan": "#8b5cf6"
     };
 
+    const BASARI_KARTLARI_17 = [
+        { id: "total_points", title: "Sezon Lideri", desc: "Genel toplam puanda zirve", unit: "P", color: "#2563eb" },
+        { id: "exact_score", title: "Tam Skor Makinesi", desc: "Birebir skor bilme sayısı", unit: "skor", color: "#16a34a" },
+        { id: "outcome_master", title: "Taraf Ustası", desc: "Kazanan / beraberlik (1/0/2) isabeti", unit: "maç", color: "#0891b2" },
+        { id: "goal_diff_master", title: "Gol Farkı Bilici", desc: "Gerçek gol farkını tutturma", unit: "maç", color: "#4f46e5" },
+        { id: "draw_king", title: "Beraberlik Avcısı", desc: "Berabere biten maçlarda tam skor", unit: "maç", color: "#0f766e" },
+        { id: "weekly_wins", title: "Hafta Kralı", desc: "Hafta birinciliği sayısı", unit: "hafta", color: "#7c3aed" },
+        { id: "best_week_score", title: "Tek Hafta Rekoru", desc: "Tek haftada en yüksek puan", unit: "P", color: "#ea580c" },
+        { id: "clean_week", title: "Kayıpsız Hafta Ustası", desc: "Haftadaki tüm maçlardan puan alma", unit: "hafta", color: "#059669" },
+        { id: "streak_points", title: "Seri Katili", desc: "Üst üste puan alınan maç serisi", unit: "maç", color: "#0284c7" },
+        { id: "exact_streak", title: "Tam Skor Serisi", desc: "Üst üste tam skor serisi", unit: "seri", color: "#be123c" },
+        { id: "derby_master", title: "Derbi Kralı", desc: "3 Büyükler derbilerinde toplam puan", unit: "P", color: "#dc2626" },
+        { id: "bonus_king", title: "Bonus Avcısı", desc: "3 Büyük puan kaybında bonus sayısı", unit: "bonus", color: "#d97706" },
+        { id: "big3_side_master", title: "3 Büyük Uzmanı", desc: "3 Büyük maçlarında taraf isabeti", unit: "maç", color: "#9333ea" },
+        { id: "high_scoring_pred", title: "Golcü Tahminci", desc: "Tahmin edilen maç başı gol ortalaması", unit: "ort", color: "#65a30d" },
+        { id: "low_scoring_pred", title: "Savunmacı Tahminci", desc: "En düşük gol beklentisi ortalaması", unit: "ort", color: "#475569" },
+        { id: "away_win_master", title: "Sürpriz Kaşifi", desc: "Deplasman galibiyeti bilme sayısı", unit: "maç", color: "#0d9488" },
+        { id: "one_goal_master", title: "Kaderci", desc: "Tek farkla biten maçlarda isabet", unit: "maç", color: "#b45309" }
+    ];
+
     const varsayilanSifreler = {
         "Yonetici": { sifre: "admin123", sifreDegisti: true },
         "Umut": { sifre: "1234", sifreDegisti: false },
@@ -527,6 +586,7 @@
         renderPage1();
         renderPage2();
         renderPage3();
+        renderPage7();
     }
 
     function showGuestLiveScores() {
@@ -583,32 +643,21 @@
             renderPage2();
             renderPage3();
             renderPage5();
+            renderPage7();
             if (currentUser === "Yonetici") renderPage4();
         });
     }
 
-    function normalizeHafta(h) {
-        return String(h || "").trim().toLowerCase().replace(/\s+/g, "");
-    }
-
-    function getHaftaKey(haftaIsmi) {
-        return String(haftaIsmi || "").replace(/[^a-zA-Z0-9]/g, "");
-    }
-
+    function normalizeHafta(h) { return String(h || "").trim().toLowerCase().replace(/\s+/g, ""); }
+    function getHaftaKey(haftaIsmi) { return String(haftaIsmi || "").replace(/[^a-zA-Z0-9]/g, ""); }
     function hasValidPrediction(pred) {
         if (!pred) return false;
-        const ev = pred.ev;
-        const dep = pred.dep;
-        return ev !== "" && dep !== "" && ev !== undefined && dep !== undefined && ev !== null && dep !== null;
+        return pred.ev !== "" && pred.dep !== "" && pred.ev !== undefined && pred.dep !== undefined && pred.ev !== null && pred.dep !== null;
     }
-
     function hasAnyPredictionValue(pred) {
         if (!pred) return false;
-        const ev = pred.ev;
-        const dep = pred.dep;
-        return (ev !== "" && ev !== undefined && ev !== null) || (dep !== "" && dep !== undefined && dep !== null);
+        return (pred.ev !== "" && pred.ev !== undefined && pred.ev !== null) || (pred.dep !== "" && pred.dep !== undefined && pred.dep !== null);
     }
-
     function getPlayerNode(matchPreds, user) {
         if (!matchPreds || !user) return null;
         if (matchPreds[user]) return matchPreds[user];
@@ -616,7 +665,6 @@
         const key = Object.keys(matchPreds).find(k => k.toLowerCase() === target);
         return key ? matchPreds[key] : null;
     }
-
     function isApprovedInWeek(user, haftaIsmi) {
         if (!user) return false;
         const targetUser = user.toLowerCase();
@@ -627,7 +675,6 @@
             return Object.keys(node).some(u => u.toLowerCase() === targetUser && Boolean(node[u]));
         });
     }
-
     function hasUserSubmittedAnyInWeek(user, haftaIsmi) {
         if (!user || user === "Yonetici" || user === "Misafir") return false;
         if (isApprovedInWeek(user, haftaIsmi)) return true;
@@ -635,47 +682,288 @@
         const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta);
         return haftaMaclari.some(mId => hasAnyPredictionValue(getPlayerNode(dbTahminler[mId], user)));
     }
-
     function isHerkesTahminGirdiMi(haftaIsmi) {
         const targetHafta = normalizeHafta(haftaIsmi);
         const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta);
         if (haftaMaclari.length === 0) return false;
         const aktifOyuncular = oyuncular.filter(o => hasUserSubmittedAnyInWeek(o, haftaIsmi));
         if (aktifOyuncular.length === 0) return false;
-        return haftaMaclari.every(mId =>
-            aktifOyuncular.every(o => hasValidPrediction(getPlayerNode(dbTahminler[mId], o)))
-        );
+        return haftaMaclari.every(mId => aktifOyuncular.every(o => hasValidPrediction(getPlayerNode(dbTahminler[mId], o))));
     }
-
     function isTumKullanicilarTamam(haftaIsmi) {
         const targetHafta = normalizeHafta(haftaIsmi);
         const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta);
         if (haftaMaclari.length === 0) return false;
-        return oyuncular.every(o =>
-            haftaMaclari.every(mId => hasValidPrediction(getPlayerNode(dbTahminler[mId], o)))
-        );
+        return oyuncular.every(o => haftaMaclari.every(mId => hasValidPrediction(getPlayerNode(dbTahminler[mId], o))));
     }
-
     function isAnyMatchStartedInWeek(haftaIsmi, nowMs) {
         const targetHafta = normalizeHafta(haftaIsmi);
-        const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta);
-        return haftaMaclari.some(mId => {
-            const t = dbMaclar[mId].tarih ? new Date(dbMaclar[mId].tarih).getTime() : Infinity;
-            return nowMs >= t;
-        });
+        return Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
+            .some(mId => nowMs >= (dbMaclar[mId].tarih ? new Date(dbMaclar[mId].tarih).getTime() : Infinity));
     }
-
     function canSeeOthersPredictionsInWeek(haftaIsmi, nowMs = Date.now()) {
         if (currentUser === "Yonetici") return true;
-        if (guestMode) {
-            return isAnyMatchStartedInWeek(haftaIsmi, nowMs) || isTumKullanicilarTamam(haftaIsmi);
-        }
+        if (guestMode) return isAnyMatchStartedInWeek(haftaIsmi, nowMs) || isTumKullanicilarTamam(haftaIsmi);
         const iSubmitted = hasUserSubmittedAnyInWeek(currentUser, haftaIsmi);
         if (!iSubmitted) return false;
-        const otherSubmittedCount = oyuncular.filter(
-            o => o.toLowerCase() !== currentUser.toLowerCase() && hasUserSubmittedAnyInWeek(o, haftaIsmi)
-        ).length;
+        const otherSubmittedCount = oyuncular.filter(o => o.toLowerCase() !== currentUser.toLowerCase() && hasUserSubmittedAnyInWeek(o, haftaIsmi)).length;
         return otherSubmittedCount > 0 || isAnyMatchStartedInWeek(haftaIsmi, nowMs) || isTumKullanicilarTamam(haftaIsmi);
+    }
+
+    function puanHesapla(ev, dep, gE, gD, tE, tD) {
+        const evB = big3.includes(ev), depB = big3.includes(dep), derbi = evB && depB;
+        const gS = gE > gD ? 1 : (gE < gD ? 2 : 0), tS = tE > tD ? 1 : (tE < tD ? 2 : 0);
+        if (gS !== tS) return 0;
+        const skorTam = (gE === tE && gD === tD);
+        if (derbi) return skorTam ? 7 : 4;
+        if (evB || depB) {
+            const bPuanKaybetti = (evB && gS !== 1) || (depB && gS !== 2);
+            if (bPuanKaybetti) return skorTam ? (4 + 3) : (1 + 3);
+        }
+        return skorTam ? 4 : 1;
+    }
+
+    function getHaftalikVeriler() {
+        let haftalikMatrix = {};
+        for (let i = 1; i <= 34; i++) haftalikMatrix[`${i}. Hafta`] = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0, oynandi: false };
+        Object.keys(dbMaclar).forEach(mId => {
+            const m = dbMaclar[mId];
+            const hKey = `${parseInt(m.hafta, 10)}. Hafta`;
+            if (!haftalikMatrix[hKey]) return;
+            if (m.gEv !== "" && m.gEv !== undefined) {
+                haftalikMatrix[hKey].oynandi = true;
+                oyuncular.forEach(o => {
+                    const t = getPlayerNode(dbTahminler[mId], o);
+                    if (hasValidPrediction(t)) haftalikMatrix[hKey][o] += puanHesapla(m.ev, m.dep, parseInt(m.gEv), parseInt(m.gDep), parseInt(t.ev), parseInt(t.dep));
+                });
+            }
+        });
+        return haftalikMatrix;
+    }
+
+    // ========== BAŞARI KARTLARI & İKİLİ BONUSLAR ==========
+    function computeBadgeMetric(metricId, matchIds, matrix) {
+        const scores = Object.fromEntries(oyuncular.map(o => [o, 0]));
+        if (metricId === "weekly_wins") {
+            for (let i = 1; i <= 34; i++) {
+                const d = matrix[`${i}. Hafta`];
+                if (!d || !d.oynandi) continue;
+                const maxP = Math.max(...oyuncular.map(o => d[o]));
+                if (maxP > 0) oyuncular.forEach(o => { if (d[o] === maxP) scores[o] += 1; });
+            }
+            return { scores, higherIsBetter: true };
+        }
+        if (metricId === "best_week_score") {
+            for (let i = 1; i <= 34; i++) {
+                const d = matrix[`${i}. Hafta`];
+                if (!d || !d.oynandi) continue;
+                oyuncular.forEach(o => { if (d[o] > scores[o]) scores[o] = d[o]; });
+            }
+            return { scores, higherIsBetter: true };
+        }
+        if (metricId === "clean_week") {
+            for (let i = 1; i <= 34; i++) {
+                const hMatches = matchIds.filter(mId => parseInt(dbMaclar[mId].hafta, 10) === i && dbMaclar[mId].gEv !== "" && dbMaclar[mId].gEv !== undefined);
+                if (hMatches.length === 0) continue;
+                oyuncular.forEach(o => {
+                    const ok = hMatches.every(mId => {
+                        const m = dbMaclar[mId], t = getPlayerNode(dbTahminler[mId], o);
+                        if (!hasValidPrediction(t)) return false;
+                        return puanHesapla(m.ev, m.dep, parseInt(m.gEv), parseInt(m.gDep), parseInt(t.ev), parseInt(t.dep)) > 0;
+                    });
+                    if (ok) scores[o] += 1;
+                });
+            }
+            return { scores, higherIsBetter: true };
+        }
+
+        const streaks = Object.fromEntries(oyuncular.map(o => [o, 0]));
+        const exactStreaks = Object.fromEntries(oyuncular.map(o => [o, 0]));
+        const goalSums = Object.fromEntries(oyuncular.map(o => [o, 0]));
+        const goalCounts = Object.fromEntries(oyuncular.map(o => [o, 0]));
+
+        matchIds.forEach(mId => {
+            const m = dbMaclar[mId];
+            if (m.gEv === "" || m.gEv === undefined || m.gDep === "" || m.gDep === undefined) return;
+            const gE = parseInt(m.gEv, 10), gD = parseInt(m.gDep, 10);
+            const gS = gE > gD ? 1 : (gE < gD ? 2 : 0);
+            const evB = big3.includes(m.ev), depB = big3.includes(m.dep), derbi = evB && depB;
+
+            oyuncular.forEach(o => {
+                const t = getPlayerNode(dbTahminler[mId], o);
+                if (!hasValidPrediction(t)) return;
+                const tE = parseInt(t.ev, 10), tD = parseInt(t.dep, 10);
+                const tS = tE > tD ? 1 : (tE < tD ? 2 : 0);
+                const p = puanHesapla(m.ev, m.dep, gE, gD, tE, tD);
+                const isExact = (gE === tE && gD === tD);
+
+                goalSums[o] += (tE + tD);
+                goalCounts[o] += 1;
+
+                if (metricId === "total_points") scores[o] += p;
+                else if (metricId === "exact_score" && isExact) scores[o] += 1;
+                else if (metricId === "outcome_master" && gS === tS) scores[o] += 1;
+                else if (metricId === "goal_diff_master" && (gE - gD) === (tE - tD)) scores[o] += 1;
+                else if (metricId === "draw_king" && gE === gD && isExact) scores[o] += 1;
+                else if (metricId === "derby_master" && derbi) scores[o] += p;
+                else if (metricId === "bonus_king" && (evB || depB)) {
+                    const bKayip = (evB && gS !== 1) || (depB && gS !== 2);
+                    if (bKayip && p >= 4) scores[o] += 1;
+                } else if (metricId === "big3_side_master" && (evB || depB) && gS === tS) scores[o] += 1;
+                else if (metricId === "away_win_master" && gS === 2 && tS === 2) scores[o] += 1;
+                else if (metricId === "one_goal_master" && Math.abs(gE - gD) === 1 && gS === tS) scores[o] += 1;
+                else if (metricId === "streak_points") {
+                    if (p > 0) { streaks[o] += 1; if (streaks[o] > scores[o]) scores[o] = streaks[o]; }
+                    else streaks[o] = 0;
+                } else if (metricId === "exact_streak") {
+                    if (isExact) { exactStreaks[o] += 1; if (exactStreaks[o] > scores[o]) scores[o] = exactStreaks[o]; }
+                    else exactStreaks[o] = 0;
+                }
+            });
+        });
+
+        if (metricId === "high_scoring_pred" || metricId === "low_scoring_pred") {
+            oyuncular.forEach(o => {
+                scores[o] = goalCounts[o] > 0 ? Number((goalSums[o] / goalCounts[o]).toFixed(2)) : (metricId === "low_scoring_pred" ? 999 : 0);
+            });
+            return { scores, higherIsBetter: metricId === "high_scoring_pred" };
+        }
+        return { scores, higherIsBetter: true };
+    }
+
+    function computePairBonuses(matchIds, matrix) {
+        const pairs = [];
+        for (let i = 0; i < oyuncular.length; i++) {
+            for (let j = i + 1; j < oyuncular.length; j++) {
+                pairs.push({ a: oyuncular[i], b: oyuncular[j], key: `${oyuncular[i]} & ${oyuncular[j]}` });
+            }
+        }
+        const samePred = Object.fromEntries(pairs.map(p => [p.key, 0]));
+        const samePoints = Object.fromEntries(pairs.map(p => [p.key, 0]));
+        const sameExactHit = Object.fromEntries(pairs.map(p => [p.key, 0]));
+        const bothZero = Object.fromEntries(pairs.map(p => [p.key, 0]));
+        const derbySync = Object.fromEntries(pairs.map(p => [p.key, 0]));
+        const splitShock = Object.fromEntries(pairs.map(p => [p.key, 0]));
+        const weekCoWin = Object.fromEntries(pairs.map(p => [p.key, 0]));
+
+        matchIds.forEach(mId => {
+            const m = dbMaclar[mId];
+            if (m.gEv === "" || m.gEv === undefined || m.gDep === "" || m.gDep === undefined) return;
+            const gE = parseInt(m.gEv, 10), gD = parseInt(m.gDep, 10);
+            const derbi = big3.includes(m.ev) && big3.includes(m.dep);
+
+            pairs.forEach(p => {
+                const tA = getPlayerNode(dbTahminler[mId], p.a);
+                const tB = getPlayerNode(dbTahminler[mId], p.b);
+                if (!hasValidPrediction(tA) || !hasValidPrediction(tB)) return;
+                const aE = parseInt(tA.ev, 10), aD = parseInt(tA.dep, 10);
+                const bE = parseInt(tB.ev, 10), bD = parseInt(tB.dep, 10);
+                const pA = puanHesapla(m.ev, m.dep, gE, gD, aE, aD);
+                const pB = puanHesapla(m.ev, m.dep, gE, gD, bE, bD);
+
+                if (aE === bE && aD === bD) {
+                    samePred[p.key] += 1;
+                    if (gE === aE && gD === aD) sameExactHit[p.key] += 1;
+                }
+                if (pA === pB) {
+                    samePoints[p.key] += 1;
+                    if (pA === 0) bothZero[p.key] += 1;
+                    if (derbi && pA > 0) derbySync[p.key] += 1;
+                }
+                const aExact = (gE === aE && gD === aD), bExact = (gE === bE && gD === bD);
+                if ((aExact && pB === 0) || (bExact && pA === 0)) splitShock[p.key] += 1;
+            });
+        });
+
+        for (let w = 1; w <= 34; w++) {
+            const d = matrix[`${w}. Hafta`];
+            if (!d || !d.oynandi) continue;
+            const maxP = Math.max(...oyuncular.map(o => d[o]));
+            if (maxP <= 0) continue;
+            pairs.forEach(p => { if (d[p.a] === maxP && d[p.b] === maxP) weekCoWin[p.key] += 1; });
+        }
+
+        const sortMap = map => Object.entries(map).map(([pair, val]) => ({ pair, val })).sort((a, b) => b.val - a.val);
+        return [
+            { title: "İkiz Skor (Aynı Tahmin)", desc: "Aynı maçta birebir aynı skoru giren 2 kullanıcı", unit: "maç", rows: sortMap(samePred) },
+            { title: "Puan Kardeşliği", desc: "Aynı maçta aynı puanı alan 2 kullanıcı", unit: "maç", rows: sortMap(samePoints) },
+            { title: "İkiz Tam Skor Şoku", desc: "Aynı maçta aynı tam skoru bilip yakalayan ikili", unit: "maç", rows: sortMap(sameExactHit) },
+            { title: "Kader Ortaklığı", desc: "Aynı maçta 0 puan çeken ikili", unit: "maç", rows: sortMap(bothZero) },
+            { title: "Derbi İkilisi", desc: "Derbilerde birlikte puan çıkaran ikili", unit: "maç", rows: sortMap(derbySync) },
+            { title: "Hafta Tahtı Paylaşımı", desc: "Aynı haftayı birlikte 1. bitirme sayısı", unit: "hafta", rows: sortMap(weekCoWin) },
+            { title: "Ters Köşe İkilisi", desc: "Biri tam skor bilirken diğerinin 0 çektiği maç", unit: "maç", rows: sortMap(splitShock) }
+        ];
+    }
+
+    function renderPage7() {
+        const strip = document.getElementById('badgeSummaryStrip');
+        const stack = document.getElementById('badgeCardsStack');
+        const bonusGrid = document.getElementById('bonusCardsGrid');
+        if (!strip || !stack || !bonusGrid) return;
+
+        const matchIds = Object.keys(dbMaclar).sort((a, b) => (dbMaclar[a].tarih || "").localeCompare(dbMaclar[b].tarih || ""));
+        const matrix = getHaftalikVeriler();
+        const badgeCounts = Object.fromEntries(oyuncular.map(o => [o, 0]));
+
+        const boards = BASARI_KARTLARI_17.map(card => {
+            const { scores, higherIsBetter } = computeBadgeMetric(card.id, matchIds, matrix);
+            const vals = oyuncular.map(o => scores[o]);
+            const bestVal = higherIsBetter ? Math.max(...vals) : Math.min(...vals);
+            const hasActivity = higherIsBetter ? bestVal > 0 : bestVal < 999;
+            const holders = hasActivity ? oyuncular.filter(o => scores[o] === bestVal) : [];
+            holders.forEach(h => { badgeCounts[h] += 1; });
+
+            const ranked = oyuncular.map(o => ({ name: o, val: scores[o] }))
+                .sort((a, b) => higherIsBetter ? (b.val - a.val) : (a.val - b.val));
+
+            return { card, holders, bestVal, hasActivity, ranked };
+        });
+
+        const sortedSummary = oyuncular.map(o => ({ name: o, count: badgeCounts[o], color: oyuncuTekRenk[o] }))
+            .sort((a, b) => b.count - a.count);
+
+        strip.innerHTML = sortedSummary.map((s, i) => `
+            <div class="badge-summary-card" style="border-top-color:${s.color}">
+                <div class="badge-summary-name">${i + 1}. ${s.name}</div>
+                <div class="badge-summary-count">${s.count} Kart</div>
+                <div class="badge-summary-sub">Ya hep ya hiç sayımı</div>
+            </div>
+        `).join("");
+
+        stack.innerHTML = boards.map(({ card, holders, bestVal, hasActivity, ranked }, idx) => {
+            const holderText = holders.length ? `Kart Sahibi: ${holders.join(", ")}` : "Henüz sahip yok";
+            const rowsHtml = ranked.map(r => {
+                const isHolder = holders.includes(r.name);
+                const valText = r.val === 999 ? "-" : `${r.val} ${card.unit}`;
+                return `<div class="badge-rank-row ${isHolder ? 'is-holder' : ''}"><span>${r.name}</span><span>${valText}</span></div>`;
+            }).join("");
+
+            return `
+            <div class="badge-board-card" style="border-left-color:${card.color}">
+                <div class="badge-board-header">
+                    <div>
+                        <div class="badge-board-title">${idx + 1}. ${card.title}</div>
+                        <div class="badge-board-desc">${card.desc}</div>
+                    </div>
+                    <div class="badge-holders-pill">${holderText}${hasActivity && bestVal !== 999 ? ` (${bestVal} ${card.unit})` : ""}</div>
+                </div>
+                <div class="badge-rank-rows">${rowsHtml}</div>
+            </div>`;
+        }).join("");
+
+        const bonuses = computePairBonuses(matchIds, matrix);
+        bonusGrid.innerHTML = bonuses.map(b => {
+            const top = b.rows[0];
+            const topText = top && top.val > 0 ? `${top.pair} (${top.val} ${b.unit})` : "Henüz veri yok";
+            const listHtml = b.rows.slice(0, 5).map(r => `<div class="bonus-pair-row"><span>${r.pair}</span><b>${r.val} ${b.unit}</b></div>`).join("");
+            return `
+            <div class="bonus-card">
+                <div class="bonus-card-title">${b.title}</div>
+                <div class="bonus-card-desc">${b.desc}</div>
+                <div class="bonus-top-pair"><span>👑 ${topText}</span></div>
+                <div class="bonus-pair-list">${listHtml}</div>
+            </div>`;
+        }).join("");
     }
 
     function renderLoginTables() {
@@ -688,13 +976,10 @@
         Object.keys(dbMaclar).forEach(mId => {
             const m = dbMaclar[mId];
             if (normalizeHafta(m.hafta) === targetHafta && m.gEv !== undefined && m.gEv !== "") {
-                const gercekEv = parseInt(m.gEv);
-                const gercekDep = parseInt(m.gDep);
+                const gercekEv = parseInt(m.gEv), gercekDep = parseInt(m.gDep);
                 oyuncular.forEach(o => {
                     const t = getPlayerNode(dbTahminler[mId], o);
-                    if (hasValidPrediction(t)) {
-                        haftalikLivePuanlar[o] += puanHesapla(m.ev, m.dep, gercekEv, gercekDep, parseInt(t.ev), parseInt(t.dep));
-                    }
+                    if (hasValidPrediction(t)) haftalikLivePuanlar[o] += puanHesapla(m.ev, m.dep, gercekEv, gercekDep, parseInt(t.ev), parseInt(t.dep));
                 });
             }
         });
@@ -714,20 +999,13 @@
         let haftalikMatrix = getHaftalikVeriler();
 
         for (let i = 1; i <= 34; i++) {
-            let hName = `${i}. Hafta`;
-            let hData = haftalikMatrix[hName];
-            let maxP = -1;
-            oyuncular.forEach(o => {
-                toplamPuanlar[o] += hData[o];
-                if (hData.oynandi && hData[o] > maxP) maxP = hData[o];
-            });
-            if (hData.oynandi && maxP > 0) {
-                oyuncular.forEach(o => { if (hData[o] === maxP) birincilikSayilari[o] += 1; });
-            }
+            let hName = `${i}. Hafta`, hData = haftalikMatrix[hName], maxP = -1;
+            oyuncular.forEach(o => { toplamPuanlar[o] += hData[o]; if (hData.oynandi && hData[o] > maxP) maxP = hData[o]; });
+            if (hData.oynandi && maxP > 0) oyuncular.forEach(o => { if (hData[o] === maxP) birincilikSayilari[o] += 1; });
         }
 
         let sortedAll = oyuncular.map(o => ({ name: o, puan: toplamPuanlar[o], sampiyonluk: birincilikSayilari[o] }))
-            .sort((a, b) => { if (b.sampiyonluk !== a.sampiyonluk) return b.sampiyonluk - a.sampiyonluk; return b.puan - a.puan; });
+            .sort((a, b) => (b.sampiyonluk - a.sampiyonluk) || (b.puan - a.puan));
 
         let allTbody = "";
         sortedAll.forEach((p, idx) => {
@@ -746,6 +1024,7 @@
         const currentBtn = document.getElementById(`btnMenu${pageNum}`);
         if (currentBtn) currentBtn.classList.add('active');
         document.getElementById(`page${pageNum}`).classList.remove('hidden');
+        if (pageNum === 7) renderPage7();
     }
 
     function startCountdown() {
@@ -753,9 +1032,8 @@
         timerInterval = setInterval(() => {
             const timerElem = document.getElementById('p1Timer');
             if (!timerElem) return;
-            const h = dbAyarlar.aktifHafta;
-            const targetHafta = normalizeHafta(h);
-            const simdi = new Date().getTime();
+            const targetHafta = normalizeHafta(dbAyarlar.aktifHafta);
+            const simdi = Date.now();
             let kilitTargetTime = Infinity;
             Object.keys(dbMaclar).forEach(mId => {
                 const m = dbMaclar[mId];
@@ -764,446 +1042,161 @@
                     if (mTime > simdi && mTime < kilitTargetTime) kilitTargetTime = mTime;
                 }
             });
-            if (kilitTargetTime === Infinity) {
-                timerElem.innerText = "⏳ Bu hafta için tahmin girilebilecek maç bulunmamaktadır.";
-                timerElem.className = "timer-box";
-                return;
-            }
+            if (kilitTargetTime === Infinity) { timerElem.innerText = "⏳ Bu hafta için tahmin girilebilecek maç bulunmamaktadır."; timerElem.className = "timer-box"; return; }
             const fark = kilitTargetTime - simdi;
-            if (fark <= 0) {
-                timerElem.innerText = "🔒 Tüm maçlar başladı! Tahmin alımı kapandı.";
-                timerElem.className = "timer-box";
-                timerElem.style.color = "#dc2626";
-                return;
-            }
-            const gun = Math.floor(fark / (1000 * 60 * 60 * 24));
-            const saat = Math.floor((fark % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const dakika = Math.floor((fark % (1000 * 60 * 60)) / (1000 * 60));
-            const saniye = Math.floor((fark % (1000 * 60)) / 1000);
-            let sureMetni = "";
-            if (gun > 0) sureMetni += `${gun}gün `;
-            sureMetni += `${saat}sa ${dakika}dk ${saniye}sn`;
-            const toplamSaat = fark / (1000 * 60 * 60);
-            if (toplamSaat <= 24) {
-                timerElem.className = "timer-box timer-urgent";
-                timerElem.innerText = `🔥 İLK MAÇA SON 24 SAAT: ${sureMetni}`;
-            } else {
-                timerElem.className = "timer-box";
-                timerElem.innerText = `⏳ İlk Maç Başlangıcına Kalan: ${sureMetni}`;
-            }
+            if (fark <= 0) { timerElem.innerText = "🔒 Tüm maçlar başladı! Tahmin alımı kapandı."; timerElem.className = "timer-box"; timerElem.style.color = "#dc2626"; return; }
+            const gun = Math.floor(fark / 86400000), saat = Math.floor((fark % 86400000) / 3600000), dakika = Math.floor((fark % 3600000) / 60000), saniye = Math.floor((fark % 60000) / 1000);
+            const sureMetni = `${gun > 0 ? gun + "gün " : ""}${saat}sa ${dakika}dk ${saniye}sn`;
+            if (fark / 3600000 <= 24) { timerElem.className = "timer-box timer-urgent"; timerElem.innerText = `🔥 İLK MAÇA SON 24 SAAT: ${sureMetni}`; }
+            else { timerElem.className = "timer-box"; timerElem.innerText = `⏳ İlk Maç Başlangıcına Kalan: ${sureMetni}`; }
         }, 1000);
-    }
-
-    function puanHesapla(ev, dep, gE, gD, tE, tD) {
-        const evB = big3.includes(ev);
-        const depB = big3.includes(dep);
-        const derbi = evB && depB;
-        const gS = gE > gD ? 1 : (gE < gD ? 2 : 0);
-        const tS = tE > tD ? 1 : (tE < tD ? 2 : 0);
-        if (gS !== tS) return 0;
-        const skorTam = (gE === tE && gD === tD);
-        if (derbi) return skorTam ? 7 : 4;
-        if (evB || depB) {
-            const bPuanKaybetti = (evB && gS !== 1) || (depB && gS !== 2);
-            if (bPuanKaybetti) return skorTam ? (4 + 3) : (1 + 3);
-        }
-        return skorTam ? 4 : 1;
-    }
-
-    function getHaftalikVeriler() {
-        let haftalikMatrix = {};
-        for (let i = 1; i <= 34; i++) {
-            let hName = `${i}. Hafta`;
-            haftalikMatrix[hName] = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0, oynandi: false };
-        }
-        Object.keys(dbMaclar).forEach(mId => {
-            const m = dbMaclar[mId];
-            const hKey = `${parseInt(m.hafta, 10)}. Hafta`;
-            if (!haftalikMatrix[hKey]) return;
-            if (m.gEv !== "" && m.gEv !== undefined) {
-                haftalikMatrix[hKey].oynandi = true;
-                oyuncular.forEach(o => {
-                    const t = getPlayerNode(dbTahminler[mId], o);
-                    if (hasValidPrediction(t)) {
-                        haftalikMatrix[hKey][o] += puanHesapla(m.ev, m.dep, parseInt(m.gEv), parseInt(m.gDep), parseInt(t.ev), parseInt(t.dep));
-                    }
-                });
-            }
-        });
-        return haftalikMatrix;
     }
 
     function adjustScore(mId, type, delta) {
         const input = document.getElementById(`input_${type}_${mId}`);
         if (!input || input.disabled) return;
-        let currentVal = parseInt(input.value);
-        if (isNaN(currentVal)) currentVal = 0;
-        let newVal = currentVal + delta;
-        if (newVal < 0) newVal = 0;
-        input.value = newVal;
+        input.value = Math.max(0, (parseInt(input.value) || 0) + delta);
     }
 
     function renderPage1() {
-        const h = dbAyarlar.aktifHafta || "1. Hafta";
-        const targetHafta = normalizeHafta(h);
+        const h = dbAyarlar.aktifHafta || "1. Hafta", targetHafta = normalizeHafta(h);
         document.getElementById('p1Title').innerText = `${h} Tahmin Paneli`;
-        const simdi = new Date().getTime();
-        const onayliMi = isApprovedInWeek(currentUser, h);
-        const herkesGirdiMi = isHerkesTahminGirdiMi(h);
+        const simdi = Date.now(), onayliMi = isApprovedInWeek(currentUser, h), herkesGirdiMi = isHerkesTahminGirdiMi(h);
+        let containerHtml = "", herhangiMacVar = false, herhangiDuzenlenebilirVar = false;
 
-        let containerHtml = "";
-        let herhangiMacVar = false;
-        let herhangiDuzenlenebilirVar = false;
-
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
-            .sort((a, b) => {
-                let tA = dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0;
-                let tB = dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0;
-                return tA - tB;
-            });
+        const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
+            .sort((a, b) => (dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0) - (dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0));
 
         haftaMaclari.forEach(mId => {
             const m = dbMaclar[mId];
             herhangiMacVar = true;
-            const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
-            const macBasladi = simdi >= mZamani;
-
+            const macBasladi = simdi >= (m.tarih ? new Date(m.tarih).getTime() : Infinity);
             const userPred = getPlayerNode(dbTahminler[mId], currentUser);
-            const userEv = userPred && userPred.ev !== undefined ? userPred.ev : "";
-            const userDep = userPred && userPred.dep !== undefined ? userPred.dep : "";
-            const hasUserPred = hasValidPrediction(userPred);
-
-            const matchDisabled = (macBasladi || onayliMi || hasUserPred || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
+            const matchDisabled = (macBasladi || onayliMi || hasValidPrediction(userPred) || currentUser === "Yonetici" || guestMode) ? "disabled" : "";
             if (matchDisabled === "") herhangiDuzenlenebilirVar = true;
-
-            let dateFormatted = m.tarih ? new Date(m.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : "Tarih Belirlenmedi";
+            const dateFormatted = m.tarih ? new Date(m.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : "Tarih Belirlenmedi";
 
             containerHtml += `
             <div class="match-card ${matchDisabled ? 'locked-card' : ''}">
                 <div class="match-date-badge">🗓️ ${dateFormatted} ${macBasladi ? '(Başladı)' : ''}</div>
-                <div class="teams-header">
-                    <div class="team-box"><span>${m.ev}</span></div>
-                    <div class="vs-badge">VS</div>
-                    <div class="team-box"><span>${m.dep}</span></div>
-                </div>
+                <div class="teams-header"><div class="team-box"><span>${m.ev}</span></div><div class="vs-badge">VS</div><div class="team-box"><span>${m.dep}</span></div></div>
                 <div class="score-box-wrapper">
-                    <div class="score-control">
-                        <button type="button" class="btn-counter" onclick="adjustScore('${mId}', 'ev', -1)" ${matchDisabled}>-</button>
-                        <input type="number" min="0" class="score-input-card p1-input" id="input_ev_${mId}" data-mid="${mId}" data-type="ev" value="${userEv}" ${matchDisabled}>
-                        <button type="button" class="btn-counter" onclick="adjustScore('${mId}', 'ev', 1)" ${matchDisabled}>+</button>
-                    </div>
+                    <div class="score-control"><button type="button" class="btn-counter" onclick="adjustScore('${mId}','ev',-1)" ${matchDisabled}>-</button><input type="number" min="0" class="score-input-card p1-input" id="input_ev_${mId}" data-mid="${mId}" data-type="ev" value="${userPred?.ev ?? ''}" ${matchDisabled}><button type="button" class="btn-counter" onclick="adjustScore('${mId}','ev',1)" ${matchDisabled}>+</button></div>
                     <span class="score-divider">:</span>
-                    <div class="score-control">
-                        <button type="button" class="btn-counter" onclick="adjustScore('${mId}', 'dep', -1)" ${matchDisabled}>-</button>
-                        <input type="number" min="0" class="score-input-card p1-input" id="input_dep_${mId}" data-mid="${mId}" data-type="dep" value="${userDep}" ${matchDisabled}>
-                        <button type="button" class="btn-counter" onclick="adjustScore('${mId}', 'dep', 1)" ${matchDisabled}>+</button>
-                    </div>
+                    <div class="score-control"><button type="button" class="btn-counter" onclick="adjustScore('${mId}','dep',-1)" ${matchDisabled}>-</button><input type="number" min="0" class="score-input-card p1-input" id="input_dep_${mId}" data-mid="${mId}" data-type="dep" value="${userPred?.dep ?? ''}" ${matchDisabled}><button type="button" class="btn-counter" onclick="adjustScore('${mId}','dep',1)" ${matchDisabled}>+</button></div>
                 </div>
             </div>`;
         });
 
-        let statusHtml = "";
+        let statusHtml = `<span class="status-badge status-locked">🔒 Tüm Maçlar Başladı! Tahmin Alımı Kapandı</span>`;
         if (!herhangiMacVar) statusHtml = `<span class="status-badge status-locked">⚠️ Bu hafta için maç tanımlanmamış.</span>`;
         else if (herkesGirdiMi) statusHtml = `<span class="status-badge status-open" style="background:#dbeafe; color:#1e40af;">🎉 Tüm Aktif Oyuncular Tahminlerini Tamamladı!</span>`;
         else if (herhangiDuzenlenebilirVar) statusHtml = `<span class="status-badge status-open">🔓 Tahmin Alımı Açık (Başlamamış Maçlar İçin)</span>`;
         else if ((onayliMi || hasUserSubmittedAnyInWeek(currentUser, h)) && currentUser !== "Yonetici" && !guestMode) statusHtml = `<span class="status-badge status-locked">🔒 Tahminleriniz Kaydedildi ve Değiştirilemez</span>`;
-        else statusHtml = `<span class="status-badge status-locked">🔒 Tüm Maçlar Başladı! Tahmin Alımı Kapandı</span>`;
 
         document.getElementById('p1Status').innerHTML = statusHtml;
         document.getElementById('p1MatchesContainer').innerHTML = containerHtml;
-
-        if (!herhangiMacVar || !herhangiDuzenlenebilirVar || currentUser === "Yonetici" || guestMode) {
-            document.getElementById('btnSubmitP1').classList.add('hidden');
-        } else {
-            document.getElementById('btnSubmitP1').classList.remove('hidden');
-        }
+        document.getElementById('btnSubmitP1').classList.toggle('hidden', !herhangiMacVar || !herhangiDuzenlenebilirVar || currentUser === "Yonetici" || guestMode);
         startCountdown();
     }
 
     function renderPage2() {
-        const h = dbAyarlar.aktifHafta || "1. Hafta";
-        const targetHafta = normalizeHafta(h);
+        const h = dbAyarlar.aktifHafta || "1. Hafta", targetHafta = normalizeHafta(h);
         document.getElementById('p2Title').innerText = `${h} Canlı Tahmin Tablosu`;
-        const simdi = new Date().getTime();
-        const isAdmin = currentUser === "Yonetici";
-        const herkesTamam = isTumKullanicilarTamam(h);
-        const canSeePeers = canSeeOthersPredictionsInWeek(h, simdi);
-
+        const simdi = Date.now(), isAdmin = currentUser === "Yonetici", herkesTamam = isTumKullanicilarTamam(h), canSeePeers = canSeeOthersPredictionsInWeek(h, simdi);
         let haftalikPuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
-        let tbodyHtml = "";
 
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
-            .sort((a, b) => {
-                let tA = dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0;
-                let tB = dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0;
-                return tA - tB;
-            });
+        const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
+            .sort((a, b) => (dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0) - (dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0));
 
-        haftaMaclari.forEach(mId => {
-            const m = dbMaclar[mId];
-            let gercekEv = (m.gEv !== undefined) ? m.gEv : "";
-            let gercekDep = (m.gDep !== undefined) ? m.gDep : "";
-            let gercekSkor = (gercekEv !== "") ? `${gercekEv} - ${gercekDep}` : "-";
-            const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
-            const macBasladi = simdi >= mZamani;
-            let dateFormatted = m.tarih ? new Date(m.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : "Tarih Belirlenmedi";
-
-            let matchPlayerPoints = {};
-            let maxPointsInMatch = -1;
-
-            if (gercekEv !== "") {
-                oyuncular.forEach(o => {
-                    const t = getPlayerNode(dbTahminler[mId], o);
-                    if (hasValidPrediction(t)) {
-                        let p = puanHesapla(m.ev, m.dep, parseInt(gercekEv), parseInt(gercekDep), parseInt(t.ev), parseInt(t.dep));
-                        matchPlayerPoints[o] = p;
-                        if (p > maxPointsInMatch) maxPointsInMatch = p;
-                    }
-                });
-            }
-
-            let playerCols = "";
-            oyuncular.forEach(o => {
+        let tbodyHtml = haftaMaclari.map(mId => {
+            const m = dbMaclar[mId], gercekEv = m.gEv ?? "", gercekDep = m.gDep ?? "";
+            const macBasladi = simdi >= (m.tarih ? new Date(m.tarih).getTime() : Infinity);
+            const dateFormatted = m.tarih ? new Date(m.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }) : "Tarih Belirlenmedi";
+            let matchPlayerPoints = {}, maxPointsInMatch = -1;
+            if (gercekEv !== "") oyuncular.forEach(o => { const t = getPlayerNode(dbTahminler[mId], o); if (hasValidPrediction(t)) { const p = puanHesapla(m.ev, m.dep, parseInt(gercekEv), parseInt(gercekDep), parseInt(t.ev), parseInt(t.dep)); matchPlayerPoints[o] = p; if (p > maxPointsInMatch) maxPointsInMatch = p; } });
+            const playerCols = oyuncular.map(o => {
                 const t = getPlayerNode(dbTahminler[mId], o);
-                const hasPred = hasValidPrediction(t);
-
-                let gosterilsinMi = false;
-                if (isAdmin) {
-                    gosterilsinMi = true;
-                } else if (guestMode) {
-                    gosterilsinMi = macBasladi || herkesTamam;
-                } else if (o.toLowerCase() === currentUser.toLowerCase()) {
-                    gosterilsinMi = true;
-                } else {
-                    gosterilsinMi = canSeePeers;
+                const gosterilsinMi = isAdmin || (guestMode ? (macBasladi || herkesTamam) : (o.toLowerCase() === currentUser.toLowerCase() || canSeePeers));
+                if (!gosterilsinMi) {
+                    const text = guestMode ? "🔒 Gizli" : (hasAnyPredictionValue(t) ? "🟢 Girildi" : "🔒 Gizli");
+                    const color = (!guestMode && hasAnyPredictionValue(t)) ? "#16a34a" : "#94a3b8";
+                    return `<td><div class="archive-pred-cell"><span style="font-size:9px; font-weight:700; color:${color};">${text}</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">Gizli</span></div></td>`;
                 }
+                if (!hasValidPrediction(t)) return `<td><div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div></td>`;
+                const pVal = gercekEv !== "" ? (matchPlayerPoints[o] ?? 0) : null;
+                if (pVal !== null) haftalikPuanlar[o] += pVal;
+                const pCls = (pVal !== null && pVal === maxPointsInMatch && maxPointsInMatch > 0) ? "archive-puan-max" : ((pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero");
+                return `<td><div class="archive-pred-cell"><span class="archive-tahmin-val">${t.ev} - ${t.dep}</span><div class="archive-divider"></div><span class="${pCls}">${pVal !== null ? `+${pVal} P` : "-"}</span></div></td>`;
+            }).join("");
+            return `<tr><td style="padding:4px 2px;"><div class="live-match-cell"><span class="live-match-date">🗓️ ${dateFormatted}</span><div class="ghost-line"></div><span class="live-match-teams">${m.ev} <span style="font-weight:normal; color:#64748b;">vs</span> ${m.dep}</span></div></td><td style="background:#0f172a; color:#38bdf8; font-weight:800; font-size:12px;">${gercekEv !== "" ? `${gercekEv} - ${gercekDep}` : "-"}</td>${playerCols}</tr>`;
+        }).join("");
 
-                let cellContent = "";
-                if (gosterilsinMi) {
-                    if (hasPred) {
-                        let tStr = `${t.ev} - ${t.dep}`;
-                        let pVal = null;
-                        if (gercekEv !== "") {
-                            pVal = matchPlayerPoints[o] !== undefined ? matchPlayerPoints[o] : 0;
-                            haftalikPuanlar[o] += pVal;
-                        }
-                        let pStr = pVal !== null ? `+${pVal} P` : "-";
-                        let isMaxPoint = (pVal !== null && pVal === maxPointsInMatch && maxPointsInMatch > 0);
-                        let pCls = isMaxPoint ? "archive-puan-max" : ((pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero");
-                        cellContent = `<div class="archive-pred-cell"><span class="archive-tahmin-val">${tStr}</span><div class="archive-divider"></div><span class="${pCls}">${pStr}</span></div>`;
-                    } else {
-                        cellContent = `<div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div>`;
-                    }
-                } else {
-                    let text = hasAnyPredictionValue(t) ? "🟢 Girildi" : "🔒 Gizli";
-                    let color = hasAnyPredictionValue(t) ? "#16a34a" : "#94a3b8";
-                    if (guestMode) { text = "🔒 Gizli"; color = "#94a3b8"; }
-                    cellContent = `<div class="archive-pred-cell"><span style="font-size:9px; font-weight:700; color:${color};">${text}</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">Gizli</span></div>`;
-                }
-                playerCols += `<td>${cellContent}</td>`;
-            });
-
-            tbodyHtml += `<tr>
-                <td style="padding:4px 2px;">
-                    <div class="live-match-cell">
-                        <span class="live-match-date">🗓️ ${dateFormatted}</span>
-                        <div class="ghost-line"></div>
-                        <span class="live-match-teams">${m.ev} <span style="font-weight:normal; color:#64748b;">vs</span> ${m.dep}</span>
-                    </div>
-                </td>
-                <td style="background:#0f172a; color:#38bdf8; font-weight:800; font-size:12px;">${gercekSkor}</td>
-                ${playerCols}
-            </tr>`;
-        });
-
-        if (haftaMaclari.length === 0) tbodyHtml = `<tr><td colspan="7" style="padding:15px; color:#94a3b8; font-weight:bold;">Bu hafta için henüz maç eklenmemiş.</td></tr>`;
-        document.getElementById('p2LiveTableBody').innerHTML = tbodyHtml;
-
-        let maxLiveTotal = Math.max(...Object.values(haftalikPuanlar));
-        let sortedWeekly = oyuncular.map(o => ({ name: o, puan: haftalikPuanlar[o], color: oyuncuTekRenk[o] })).sort((a, b) => b.puan - a.puan);
-
-        let rankBadgesHtml = "";
-        sortedWeekly.forEach((p, idx) => {
-            let isLeader = (p.puan === maxLiveTotal && maxLiveTotal > 0);
-            let leaderCls = isLeader ? "leader-badge" : "";
-            let crown = isLeader ? "👑 " : "";
-            rankBadgesHtml += `<div class="p2-rank-badge ${leaderCls}"><span style="font-size:11px; opacity:0.9;">${idx + 1}. ${crown}${p.name}</span><strong>${p.puan} P</strong></div>`;
-        });
-        document.getElementById('p2LiveRankings').innerHTML = rankBadgesHtml;
-
-        let footerPlayerCols = "";
-        oyuncular.forEach(o => {
-            let pVal = haftalikPuanlar[o];
-            let isLeader = (pVal === maxLiveTotal && maxLiveTotal > 0);
-            let leaderClass = isLeader ? "archive-footer-leader" : "";
-            footerPlayerCols += `<td><div class="archive-footer-total ${leaderClass}"><span style="font-size:9px; opacity:0.8;">${o}</span><span class="archive-footer-total-num">${isLeader ? '👑 ' : ''}${pVal} P</span></div></td>`;
-        });
-
-        let tfootHtml = `<tr class="archive-footer-row"><td colspan="2" style="text-align:right; padding-right:8px; letter-spacing:0.5px; color:#1e293b; font-size:11px;">🏆 <b>${h.toUpperCase()} CANLI TOPLAM:</b></td>${footerPlayerCols}</tr>`;
-        document.getElementById('p2LiveTableFoot').innerHTML = tfootHtml;
+        document.getElementById('p2LiveTableBody').innerHTML = tbodyHtml || `<tr><td colspan="7" style="padding:15px; color:#94a3b8; font-weight:bold;">Bu hafta için henüz maç eklenmemiş.</td></tr>`;
+        const maxLiveTotal = Math.max(...Object.values(haftalikPuanlar));
+        const sortedWeekly = oyuncular.map(o => ({ name: o, puan: haftalikPuanlar[o] })).sort((a, b) => b.puan - a.puan);
+        document.getElementById('p2LiveRankings').innerHTML = sortedWeekly.map((p, idx) => `<div class="p2-rank-badge ${p.puan === maxLiveTotal && maxLiveTotal > 0 ? "leader-badge" : ""}"><span style="font-size:11px; opacity:0.9;">${idx + 1}. ${p.puan === maxLiveTotal && maxLiveTotal > 0 ? "👑 " : ""}${p.name}</span><strong>${p.puan} P</strong></div>`).join("");
+        document.getElementById('p2LiveTableFoot').innerHTML = `<tr class="archive-footer-row"><td colspan="2" style="text-align:right; padding-right:8px; color:#1e293b; font-size:11px;">🏆 <b>${h.toUpperCase()} CANLI TOPLAM:</b></td>${oyuncular.map(o => `<td><div class="archive-footer-total"><span style="font-size:9px; opacity:0.8;">${o}</span><span class="archive-footer-total-num">${haftalikPuanlar[o] === maxLiveTotal && maxLiveTotal > 0 ? "👑 " : ""}${haftalikPuanlar[o]} P</span></div></td>`).join("")}</tr>`;
     }
 
     function renderPage5() {
-        let haftalikMatrix = getHaftalikVeriler();
-        let tbody = "";
-        let birincilikPuanlari = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
-
+        const matrix = getHaftalikVeriler();
+        let birincilikPuanlari = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 }, tbody = "";
         for (let i = 1; i <= 34; i++) {
-            let hName = `${i}. Hafta`;
-            let hData = haftalikMatrix[hName];
-            let kazananMetni = "-";
-            let maxP = -1;
-
-            if (hData.oynandi) {
-                oyuncular.forEach(o => { if (hData[o] > maxP) maxP = hData[o]; });
-                if (maxP > 0) {
-                    let kazananlar = oyuncular.filter(o => hData[o] === maxP);
-                    kazananMetni = kazananlar.join(", ");
-                    kazananlar.forEach(k => { birincilikPuanlari[k] += 1; });
-                }
-            }
-
-            let cols = "";
-            oyuncular.forEach(o => {
-                let isWinner = hData.oynandi && maxP > 0 && hData[o] === maxP;
-                let bgStyle = isWinner ? 'style="background:#fef9c3; font-weight:bold;"' : '';
-                cols += `<td ${bgStyle}>${hData[o]} P ${isWinner ? '👑' : ''}</td>`;
-            });
-
-            tbody += `<tr><td><b>${i}. Hafta</b></td>${cols}<td><span class="winner-tag">${kazananMetni}</span></td></tr>`;
+            const d = matrix[`${i}. Hafta`], maxP = Math.max(...oyuncular.map(o => d[o]));
+            const winners = (d.oynandi && maxP > 0) ? oyuncular.filter(o => d[o] === maxP) : [];
+            winners.forEach(w => { birincilikPuanlari[w] += 1; });
+            tbody += `<tr><td><b>${i}. Hafta</b></td>${oyuncular.map(o => `<td ${winners.includes(o) ? 'style="background:#fef9c3; font-weight:bold;"' : ''}>${d[o]} P ${winners.includes(o) ? '👑' : ''}</td>`).join("")}<td><span class="winner-tag">${winners.length ? winners.join(", ") : "-"}</span></td></tr>`;
         }
         document.getElementById('p5TableBody').innerHTML = tbody;
-
-        let sortedWinners = oyuncular.map(o => ({ isim: o, puan: birincilikPuanlari[o], renk: oyuncuTekRenk[o] })).sort((a, b) => b.puan - a.puan);
-        let rankHtml = "";
-        sortedWinners.forEach((item, index) => {
-            let crown = index === 0 && item.puan > 0 ? "🥇 " : (index === 1 && item.puan > 0 ? "🥈 " : (index === 2 && item.puan > 0 ? "🥉 " : ""));
-            rankHtml += `<div class="ranking-item" style="background: ${item.renk}"><div>${index + 1}. ${crown}${item.isim}</div><div>${item.puan} Kez Birinci 🏆</div></div>`;
-        });
-        document.getElementById('winnerRankingList').innerHTML = rankHtml;
+        const sortedWinners = oyuncular.map(o => ({ isim: o, puan: birincilikPuanlari[o], renk: oyuncuTekRenk[o] })).sort((a, b) => b.puan - a.puan);
+        document.getElementById('winnerRankingList').innerHTML = sortedWinners.map((item, i) => `<div class="ranking-item" style="background:${item.renk}"><div>${i + 1}. ${item.isim}</div><div>${item.puan} Kez Birinci 🏆</div></div>`).join("");
     }
 
     function renderPage3() {
-        const secilenHafta = document.getElementById('p3HaftaFilter').value;
-        const targetHafta = normalizeHafta(secilenHafta);
-        const isAdmin = (currentUser === "Yonetici");
-        const simdi = new Date().getTime();
-        let tbody = "";
+        const secilenHafta = document.getElementById('p3HaftaFilter').value, targetHafta = normalizeHafta(secilenHafta);
+        const isAdmin = currentUser === "Yonetici", simdi = Date.now();
         let oyuncuToplamPuanlar = { "Umut": 0, "ibrahim": 0, "Özkan": 0, "Onur": 0, "Serkan": 0 };
 
-        Object.keys(dbMaclar).forEach(mId => {
-            const m = dbMaclar[mId];
-            if (secilenHafta === "TUMU" || normalizeHafta(m.hafta) === targetHafta) {
-                let gercekEv = (m.gEv !== undefined) ? m.gEv : "";
-                let gercekDep = (m.gDep !== undefined) ? m.gDep : "";
-                let gercekSkor = (gercekEv !== "") ? `${gercekEv}-${gercekDep}` : "-";
-
-                const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
-                const macBasladi = simdi >= mZamani;
-                const herkesTamam = isTumKullanicilarTamam(m.hafta);
-                const canSeePeers = canSeeOthersPredictionsInWeek(m.hafta, simdi);
-
-                let playerCols = "";
-                oyuncular.forEach(o => {
-                    const pred = getPlayerNode(dbTahminler[mId], o);
-                    const hasPred = hasValidPrediction(pred);
-                    const tEv = pred && pred.ev !== undefined ? pred.ev : "";
-                    const tDep = pred && pred.dep !== undefined ? pred.dep : "";
-
-                    let pVal = null;
-                    if (gercekEv !== "" && hasPred) {
-                        pVal = puanHesapla(m.ev, m.dep, parseInt(gercekEv), parseInt(gercekDep), parseInt(tEv), parseInt(tDep));
-                        oyuncuToplamPuanlar[o] += pVal;
-                    }
-
-                    let gosterilsinMi = false;
-                    if (isAdmin) {
-                        gosterilsinMi = true;
-                    } else if (guestMode) {
-                        gosterilsinMi = macBasladi || herkesTamam;
-                    } else if (o.toLowerCase() === currentUser.toLowerCase()) {
-                        gosterilsinMi = true;
-                    } else {
-                        gosterilsinMi = canSeePeers;
-                    }
-
-                    if (hasPred && gosterilsinMi) {
-                        let tStr = `${tEv}-${tDep}`;
-                        let pStr = pVal !== null ? `+${pVal} P` : "-";
-                        let pCls = (pVal !== null && pVal > 0) ? "archive-puan-val" : "archive-puan-val archive-puan-zero";
-                        playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span class="archive-tahmin-val">${tStr}</span><div class="archive-divider"></div><span class="${pCls}">${pStr}</span></div></td>`;
-                    } else if (!gosterilsinMi) {
-                        playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#94a3b8; font-weight:700;">🔒 Gizli</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">-</span></div></td>`;
-                    } else {
-                        playerCols += `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div></td>`;
-                    }
-                });
-
-                tbody += `<tr><td><b>${String(m.hafta).replace('. Hafta', '')}</b></td><td style="font-weight:600; text-align:left; padding-left:4px;">${m.ev}</td><td style="font-weight:600; text-align:left; padding-left:4px;">${m.dep}</td><td style="background:#0f172a; color:#38bdf8; font-weight:800; font-size:11px;">${gercekSkor}</td>${playerCols}</tr>`;
-            }
-        });
+        const tbody = Object.keys(dbMaclar).filter(mId => secilenHafta === "TUMU" || normalizeHafta(dbMaclar[mId].hafta) === targetHafta).map(mId => {
+            const m = dbMaclar[mId], gercekEv = m.gEv ?? "", gercekDep = m.gDep ?? "";
+            const macBasladi = simdi >= (m.tarih ? new Date(m.tarih).getTime() : Infinity);
+            const herkesTamam = isTumKullanicilarTamam(m.hafta), canSeePeers = canSeeOthersPredictionsInWeek(m.hafta, simdi);
+            const playerCols = oyuncular.map(o => {
+                const pred = getPlayerNode(dbTahminler[mId], o);
+                const gosterilsinMi = isAdmin || (guestMode ? (macBasladi || herkesTamam) : (o.toLowerCase() === currentUser.toLowerCase() || canSeePeers));
+                if (!gosterilsinMi) return `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#94a3b8; font-weight:700;">🔒 Gizli</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">-</span></div></td>`;
+                if (!hasValidPrediction(pred)) return `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span style="font-size:9px; color:#ef4444; font-weight:700;">Girilmedi</span><div class="archive-divider"></div><span class="archive-puan-val archive-puan-zero">0 P</span></div></td>`;
+                const pVal = gercekEv !== "" ? puanHesapla(m.ev, m.dep, parseInt(gercekEv), parseInt(gercekDep), parseInt(pred.ev), parseInt(pred.dep)) : null;
+                if (pVal !== null) oyuncuToplamPuanlar[o] += pVal;
+                return `<td style="padding:2px 3px;"><div class="archive-pred-cell"><span class="archive-tahmin-val">${pred.ev}-${pred.dep}</span><div class="archive-divider"></div><span class="${pVal && pVal > 0 ? "archive-puan-val" : "archive-puan-val archive-puan-zero"}">${pVal !== null ? `+${pVal} P` : "-"}</span></div></td>`;
+            }).join("");
+            return `<tr><td><b>${String(m.hafta).replace('. Hafta', '')}</b></td><td style="font-weight:600; text-align:left; padding-left:4px;">${m.ev}</td><td style="font-weight:600; text-align:left; padding-left:4px;">${m.dep}</td><td style="background:#0f172a; color:#38bdf8; font-weight:800; font-size:11px;">${gercekEv !== "" ? `${gercekEv}-${gercekDep}` : "-"}</td>${playerCols}</tr>`;
+        }).join("");
 
         document.getElementById('p3TableBody').innerHTML = tbody;
-
-        let footerPlayerCols = "";
-        oyuncular.forEach(o => {
-            footerPlayerCols += `<td><div class="archive-footer-total"><span style="font-size:9px; opacity:0.7;">${o}</span><span class="archive-footer-total-num">${oyuncuToplamPuanlar[o]} P</span></div></td>`;
-        });
-        let filterLabel = secilenHafta === "TUMU" ? "TOPLAM SEZON PUANI" : `${secilenHafta.toUpperCase()} TOPLAMI`;
-        let tfootHtml = `<tr class="archive-footer-row"><td colspan="4" style="text-align:right; padding-right:8px; letter-spacing:0.5px; color:#1e293b; font-size:10px;">🏆 <b>${filterLabel}:</b></td>${footerPlayerCols}</tr>`;
-        document.getElementById('p3TableFoot').innerHTML = tfootHtml;
+        const filterLabel = secilenHafta === "TUMU" ? "TOPLAM SEZON PUANI" : `${secilenHafta.toUpperCase()} TOPLAMI`;
+        document.getElementById('p3TableFoot').innerHTML = `<tr class="archive-footer-row"><td colspan="4" style="text-align:right; padding-right:8px; color:#1e293b; font-size:10px;">🏆 <b>${filterLabel}:</b></td>${oyuncular.map(o => `<td><div class="archive-footer-total"><span style="font-size:9px; opacity:0.7;">${o}</span><span class="archive-footer-total-num">${oyuncuToplamPuanlar[o]} P</span></div></td>`).join("")}</tr>`;
     }
 
     function renderPage4() {
         const p4Select = document.getElementById('p4HaftaFilter');
         p4Select.dataset.userChanged = "true";
-        const h = p4Select.value;
-        const targetHafta = normalizeHafta(h);
-        let haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
-            .sort((a, b) => {
-                let tA = dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0;
-                let tB = dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0;
-                return tA - tB;
-            });
-
-        let tbody = "";
-        haftaMaclari.forEach(mId => {
+        const targetHafta = normalizeHafta(p4Select.value);
+        const haftaMaclari = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta)
+            .sort((a, b) => (dbMaclar[a].tarih ? new Date(dbMaclar[a].tarih).getTime() : 0) - (dbMaclar[b].tarih ? new Date(dbMaclar[b].tarih).getTime() : 0));
+        document.getElementById('p4TableBody').innerHTML = haftaMaclari.map(mId => {
             const m = dbMaclar[mId];
-            let gEv = (m.gEv !== undefined) ? m.gEv : "";
-            let gDep = (m.gDep !== undefined) ? m.gDep : "";
-            let tarihVal = m.tarih ? m.tarih : "";
-            tbody += `<tr>
-                <td><div class="team-cell"><span>${m.ev}</span></div></td>
-                <td><input type="datetime-local" class="modal-input p4-tarih" data-mid="${mId}" value="${tarihVal}" style="margin:0; padding:6px; font-size:12px;"></td>
-                <td><div class="score-inputs"><input type="number" class="tbl-input p4-input-ev" data-mid="${mId}" value="${gEv}"><span>-</span><input type="number" class="tbl-input p4-input-dep" data-mid="${mId}" value="${gDep}"></div></td>
-                <td><div class="team-cell"><span>${m.dep}</span></div></td>
-            </tr>`;
-        });
-        document.getElementById('p4TableBody').innerHTML = tbody;
+            return `<tr><td><div class="team-cell"><span>${m.ev}</span></div></td><td><input type="datetime-local" class="modal-input p4-tarih" data-mid="${mId}" value="${m.tarih || ''}" style="margin:0; padding:6px; font-size:12px;"></td><td><div class="score-inputs"><input type="number" class="tbl-input p4-input-ev" data-mid="${mId}" value="${m.gEv ?? ''}"><span>-</span><input type="number" class="tbl-input p4-input-dep" data-mid="${mId}" value="${m.gDep ?? ''}"></div></td><td><div class="team-cell"><span>${m.dep}</span></div></td></tr>`;
+        }).join("");
     }
 
     function onayKutusunuAc() {
         if (!currentUser || currentUser === "Yonetici" || guestMode) { alert("Yönetici/Misafir hesabı tahmin gönderemez!"); return; }
-        const h = dbAyarlar.aktifHafta || "1. Hafta";
-        const targetHafta = normalizeHafta(h);
-        const simdi = new Date().getTime();
-        let eksikMaclar = [];
-
-        Object.keys(dbMaclar).forEach(mId => {
-            const m = dbMaclar[mId];
-            if (normalizeHafta(m.hafta) === targetHafta) {
-                const mZamani = m.tarih ? new Date(m.tarih).getTime() : Infinity;
-                if (simdi >= mZamani) return;
-                const evInput = document.getElementById(`input_ev_${mId}`);
-                const depInput = document.getElementById(`input_dep_${mId}`);
-                if (!evInput || evInput.disabled) return;
-                const evVal = evInput.value.trim();
-                const depVal = depInput ? depInput.value.trim() : "";
-                if (evVal === "" || depVal === "") eksikMaclar.push(`${m.ev} - ${m.dep}`);
-            }
-        });
-
-        if (eksikMaclar.length > 0) { alert("Lütfen başlamamış tüm maçlara skor giriniz!\n\nEksik maçlar:\n• " + eksikMaclar.join("\n• ")); return; }
+        const targetHafta = normalizeHafta(dbAyarlar.aktifHafta || "1. Hafta"), simdi = Date.now();
+        const eksik = Object.keys(dbMaclar).filter(mId => normalizeHafta(dbMaclar[mId].hafta) === targetHafta && simdi < (dbMaclar[mId].tarih ? new Date(dbMaclar[mId].tarih).getTime() : Infinity))
+            .map(mId => { const ev = document.getElementById(`input_ev_${mId}`), dep = document.getElementById(`input_dep_${mId}`); return (!ev || ev.disabled || (ev.value.trim() !== "" && dep.value.trim() !== "")) ? null : `${dbMaclar[mId].ev} - ${dbMaclar[mId].dep}`; }).filter(Boolean);
+        if (eksik.length) { alert("Lütfen başlamamış tüm maçlara skor giriniz!\n\nEksik maçlar:\n• " + eksik.join("\n• ")); return; }
         document.getElementById('confirmModal').classList.remove('hidden');
     }
 
@@ -1214,22 +1207,12 @@
         if (guestMode) { alert("Misafir modunda tahmin gönderilemez!"); return; }
         const inputs = document.querySelectorAll('.p1-input:not(:disabled)');
         let updates = {};
-        const h = dbAyarlar.aktifHafta;
-        const haftaKey = getHaftaKey(h);
-        inputs.forEach(inp => {
-            const mId = inp.dataset.mid, type = inp.dataset.type, val = inp.value.trim();
-            if (val !== "") updates[`tahminler/${mId}/${currentUser}/${type}`] = val;
-        });
+        const haftaKey = getHaftaKey(dbAyarlar.aktifHafta);
+        inputs.forEach(inp => { if (inp.value.trim() !== "") updates[`tahminler/${inp.dataset.mid}/${currentUser}/${inp.dataset.type}`] = inp.value.trim(); });
         updates[`onaylar/${haftaKey}/${currentUser}`] = true;
         const btn = document.getElementById('btnSubmitP1');
         if (btn) btn.disabled = true;
-        db.ref().update(updates).then(() => {
-            alert("✅ Tahminleriniz başarıyla kaydedildi.");
-            if (btn) btn.disabled = false;
-        }).catch(err => {
-            alert("Veritabanı Kayıt Hatası: " + err.message);
-            if (btn) btn.disabled = false;
-        });
+        db.ref().update(updates).then(() => { alert("✅ Tahminleriniz başarıyla kaydedildi."); if (btn) btn.disabled = false; }).catch(err => { alert("Veritabanı Kayıt Hatası: " + err.message); if (btn) btn.disabled = false; });
     }
 
     function submitMacVeSkorlar() {
@@ -1243,8 +1226,7 @@
 
     function adminHaftaGuncelle() {
         if (!confirm("Aktif haftayı güncellemek istediğinize emin misiniz?")) return;
-        const h = document.getElementById('adminAktifHafta').value;
-        db.ref('ayarlar').update({ aktifHafta: h }).then(() => alert("✅ Aktif hafta güncellendi."));
+        db.ref('ayarlar').update({ aktifHafta: document.getElementById('adminAktifHafta').value }).then(() => alert("✅ Aktif hafta güncellendi."));
     }
 
     function adminSifreSifirla() {
