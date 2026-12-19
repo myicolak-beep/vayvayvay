@@ -149,7 +149,6 @@
         .guest-return-btn:hover { background: #475569 !important; }
         .tick-badge { color: #16a34a; font-size: 13px; margin-left: 4px; }
 
-        /* Başarı Kartları */
         .badge-summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
         .badge-summary-card { background: #f8fafc; border: 1px solid var(--card-border); border-top: 4px solid var(--primary-color); border-radius: 10px; padding: 12px; text-align: center; }
         .badge-summary-name { font-size: 13px; font-weight: 800; color: #1e293b; }
@@ -364,7 +363,7 @@
     <div id="page7" class="page-content hidden">
         <h3 style="margin-bottom:4px;">🏅 Başarı Kartları</h3>
         <p style="text-align:center; font-size:12px; color:#64748b; margin-bottom:16px;">
-            17 tekil kart (ya hep ya hiç; eşitlikte ortak sayım) ve en altta ikili sinerji bonusları.
+            19 tekil kart (ya hep ya hiç; eşitlikte ortak sayım) ve en altta ikili sinerji bonusları.
         </p>
         <div id="badgeSummaryStrip" class="badge-summary-strip"></div>
         <div id="badgeCardsStack" class="badge-cards-stack"></div>
@@ -492,7 +491,7 @@
         "Umut": "#e67e22", "ibrahim": "#c0392b", "Özkan": "#1a252f", "Onur": "#d4ac0d", "Serkan": "#8b5cf6"
     };
 
-    const BASARI_KARTLARI_17 = [
+    const BASARI_KARTLARI_19 = [
         { id: "total_points", title: "Sezon Lideri", desc: "Genel toplam puanda zirve", unit: "P", color: "#2563eb" },
         { id: "exact_score", title: "Tam Skor Makinesi", desc: "Birebir skor bilme sayısı", unit: "skor", color: "#16a34a" },
         { id: "outcome_master", title: "Taraf Ustası", desc: "Kazanan / beraberlik (1/0/2) isabeti", unit: "maç", color: "#0891b2" },
@@ -509,7 +508,9 @@
         { id: "high_scoring_pred", title: "Golcü Tahminci", desc: "Tahmin edilen maç başı gol ortalaması", unit: "ort", color: "#65a30d" },
         { id: "low_scoring_pred", title: "Savunmacı Tahminci", desc: "En düşük gol beklentisi ortalaması", unit: "ort", color: "#475569" },
         { id: "away_win_master", title: "Sürpriz Kaşifi", desc: "Deplasman galibiyeti bilme sayısı", unit: "maç", color: "#0d9488" },
-        { id: "one_goal_master", title: "Kaderci", desc: "Tek farkla biten maçlarda isabet", unit: "maç", color: "#b45309" }
+        { id: "one_goal_master", title: "Kaderci", desc: "Tek farkla biten maçlarda isabet", unit: "maç", color: "#b45309" },
+        { id: "missed_result_1goal", title: "Sonucu 1 Golle Kaçıran", desc: "0 puanlık maçta gol farkını 1 golle kaçıran", unit: "maç", color: "#e11d48" },
+        { id: "missed_score_1goal", title: "Skoru 1 Golle Kaçıran", desc: "Tam skora 1 gol mesafede kaldığı maç", unit: "maç", color: "#f97316" }
     ];
 
     const varsayilanSifreler = {
@@ -741,7 +742,6 @@
         return haftalikMatrix;
     }
 
-    // ========== BAŞARI KARTLARI & İKİLİ BONUSLAR ==========
     function computeBadgeMetric(metricId, matchIds, matrix) {
         const scores = Object.fromEntries(oyuncular.map(o => [o, 0]));
         if (metricId === "weekly_wins") {
@@ -796,6 +796,8 @@
                 const tS = tE > tD ? 1 : (tE < tD ? 2 : 0);
                 const p = puanHesapla(m.ev, m.dep, gE, gD, tE, tD);
                 const isExact = (gE === tE && gD === tD);
+                const scoreDiff1 = (Math.abs(gE - tE) + Math.abs(gD - tD)) === 1;
+                const goalDiffGap1 = Math.abs((gE - gD) - (tE - tD)) === 1;
 
                 goalSums[o] += (tE + tD);
                 goalCounts[o] += 1;
@@ -812,6 +814,8 @@
                 } else if (metricId === "big3_side_master" && (evB || depB) && gS === tS) scores[o] += 1;
                 else if (metricId === "away_win_master" && gS === 2 && tS === 2) scores[o] += 1;
                 else if (metricId === "one_goal_master" && Math.abs(gE - gD) === 1 && gS === tS) scores[o] += 1;
+                else if (metricId === "missed_result_1goal" && p === 0 && goalDiffGap1) scores[o] += 1;
+                else if (metricId === "missed_score_1goal" && !isExact && scoreDiff1) scores[o] += 1;
                 else if (metricId === "streak_points") {
                     if (p > 0) { streaks[o] += 1; if (streaks[o] > scores[o]) scores[o] = streaks[o]; }
                     else streaks[o] = 0;
@@ -905,7 +909,7 @@
         const matrix = getHaftalikVeriler();
         const badgeCounts = Object.fromEntries(oyuncular.map(o => [o, 0]));
 
-        const boards = BASARI_KARTLARI_17.map(card => {
+        const boards = BASARI_KARTLARI_19.map(card => {
             const { scores, higherIsBetter } = computeBadgeMetric(card.id, matchIds, matrix);
             const vals = oyuncular.map(o => scores[o]);
             const bestVal = higherIsBetter ? Math.max(...vals) : Math.min(...vals);
@@ -967,8 +971,7 @@
     }
 
     function renderLoginTables() {
-        const h = dbAyarlar.aktifHafta || "1. Hafta";
-        const targetHafta = normalizeHafta(h);
+        const h = dbAyarlar.aktifHafta || "1. Hafta", targetHafta = normalizeHafta(h);
         const txtElem = document.getElementById('loginAktifHaftaText');
         if (txtElem) txtElem.innerText = `(${h})`;
 
